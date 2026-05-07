@@ -1,0 +1,4 @@
+{
+  "_comment": "Pre-seeded local model context limits. Used by scripts/warmup_ollama_models.py as a starting point. Empty for cloud-only initial sweep.",
+  "models": []
+}

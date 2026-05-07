@@ -1,0 +1,113 @@
+{
+  "runner": {
+    "command": "opencode",
+    "args": ["run", "--agent", "build", "--format", "json"],
+    "notes": [
+      "Default runner is opencode with the build agent (permissive filesystem/tool rules).",
+      "Models with runner_type=codex use `codex exec` instead.",
+      "Models with runner_type=claude run via Claude Code CLI (`claude -p`)."
+    ]
+  },
+  "models": [
+    {
+      "slug": "claude_opus_4_7",
+      "id": "openrouter/anthropic/claude-opus-4.7",
+      "label": "Claude Opus 4.7",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "Flagship Anthropic model used as a high-capability calibration anchor for the Elixir + Phoenix + LangChain.ex brief."
+    },
+    {
+      "slug": "claude_sonnet_4_6",
+      "id": "openrouter/anthropic/claude-sonnet-4.6",
+      "label": "Claude Sonnet 4.6",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "Mid-tier Anthropic. Useful to triangulate whether Opus's lead is reasoning or capability."
+    },
+    {
+      "slug": "kimi_k2_6",
+      "id": "openrouter/moonshotai/kimi-k2.6",
+      "label": "Kimi K2.6",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "Strong non-Western frontier model with competitive pricing. Useful to test whether broader coding ability transfers to the Elixir brief."
+    },
+    {
+      "slug": "deepseek_v4_flash",
+      "id": "openrouter/deepseek/deepseek-v4-flash",
+      "label": "DeepSeek V4 Flash",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": false,
+      "selection_reason": "Cheapest viable option for end-to-end smoke (~$0.01/run). Phase 2 disabled — DeepSeek's reasoning_content interop bug breaks multi-turn through opencode."
+    },
+    {
+      "slug": "deepseek_v4_pro",
+      "id": "openrouter/deepseek/deepseek-v4-pro",
+      "label": "DeepSeek V4 Pro",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": false,
+      "selection_reason": "Premium DeepSeek. Same reasoning_content caveat — recommend running via Claude Code with deepclaude env_overrides (see claude_code_models.json)."
+    },
+    {
+      "slug": "gemini_3_1_pro",
+      "id": "openrouter/google/gemini-3.1-pro-preview",
+      "label": "Gemini 3.1 Pro",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "Top non-OpenAI/non-Anthropic. Tests whether Gemini's training covers LangChain.ex despite less Elixir representation."
+    },
+    {
+      "slug": "grok_4_3",
+      "id": "openrouter/x-ai/grok-4.3",
+      "label": "Grok 4.3",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "First Grok in this benchmark. Mid-tier pricing makes it worth a slot."
+    },
+    {
+      "slug": "gpt_5_5_codex",
+      "id": "gpt-5.5",
+      "label": "GPT 5.5 (Codex CLI, xhigh)",
+      "provider": "openai",
+      "runner_type": "codex",
+      "codex_reasoning_effort": "xhigh",
+      "enable_followup": true,
+      "selection_reason": "GPT 5.x runs through Codex CLI because OpenAI restricts tool calling on OpenRouter for this generation. xhigh reasoning effort maximizes assertiveness at the cost of ~$10-16/run."
+    },
+    {
+      "slug": "qwen3_6_plus",
+      "id": "openrouter/qwen/qwen3.6-plus",
+      "label": "Qwen 3.6 Plus",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "Cheap Chinese model with tool calling. Useful test of how a cost-efficient model handles a less-trained-on language."
+    },
+    {
+      "slug": "minimax_m2_7",
+      "id": "openrouter/minimax/minimax-m2.7",
+      "label": "MiniMax M2.7",
+      "provider": "openrouter",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "Latest MiniMax. Included to test whether a broad coding model can avoid hallucinated APIs in a small Elixir library family."
+    },
+    {
+      "slug": "glm_5_1",
+      "id": "zai/glm-5.1",
+      "label": "Z.ai GLM 5.1",
+      "provider": "zai",
+      "runner_type": "opencode",
+      "enable_followup": true,
+      "selection_reason": "Z.ai coding plan endpoint. Included to compare a dedicated coding-plan model against the same benchmark and audit rubric."
+    }
+  ]
+}

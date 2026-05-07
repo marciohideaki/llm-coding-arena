@@ -1,0 +1,45 @@
+{
+  "runner": {
+    "command": "claude",
+    "args": ["-p", "--output-format", "stream-json", "--dangerously-skip-permissions"],
+    "notes": [
+      "Claude Code CLI runner. Use env_overrides to redirect to OpenRouter's Anthropic-compatible endpoint for non-Anthropic models (deepclaude pattern).",
+      "Values starting with $ resolve from parent env at run time.",
+      "Keys starting with UNSET: remove the named variable from the subprocess env."
+    ]
+  },
+  "models": [
+    {
+      "slug": "claude_code_opus_4_7",
+      "id": "claude-opus-4-7",
+      "label": "Claude Code (Opus 4.7)",
+      "provider": "anthropic",
+      "runner_type": "claude",
+      "enable_followup": true,
+      "selection_reason": "Anthropic's flagship in its native harness. Tier A baseline for Claude Code-style runs."
+    },
+    {
+      "slug": "claude_code_opus_sonnet",
+      "id": "claude-opus-4-7",
+      "label": "Claude Code (Opus 4.7 + Sonnet 4.6 subagent)",
+      "provider": "anthropic",
+      "runner_type": "claude",
+      "enable_followup": true,
+      "selection_reason": "Multi-agent variant. Tests whether registering a subagent (even unused) changes Opus's planning behavior."
+    },
+    {
+      "slug": "claude_code_deepseek_v4_pro_or",
+      "id": "deepseek/deepseek-v4-pro",
+      "label": "Claude Code via OpenRouter -> DeepSeek V4 Pro (deepclaude)",
+      "provider": "openrouter",
+      "runner_type": "claude",
+      "enable_followup": true,
+      "env_overrides": {
+        "ANTHROPIC_BASE_URL": "https://openrouter.ai/api/anthropic",
+        "ANTHROPIC_AUTH_TOKEN": "$OPENROUTER_API_KEY",
+        "UNSET:ANTHROPIC_API_KEY": ""
+      },
+      "selection_reason": "Routes Claude Code's tool loop through OpenRouter's Anthropic-compatible endpoint to DeepSeek V4 Pro. Bypasses opencode's reasoning_content stripping issue and tests the same model through a different agent harness."
+    }
+  ]
+}

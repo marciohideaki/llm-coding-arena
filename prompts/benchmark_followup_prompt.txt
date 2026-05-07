@@ -1,0 +1,35 @@
+Continue from the previous session. Do not regenerate the app. Validate that what you built actually runs, and fix any issues you find in place.
+
+## Validation steps, in order
+
+1. Local boot:
+   - Run `mix deps.get` if needed.
+   - Run `mix compile` and verify zero errors.
+   - Run `mix phx.server` in the background.
+   - Hit `http://localhost:4000/` with `curl` and confirm a 200 response with HTML containing the chat surface.
+   - Stop the server cleanly.
+
+2. Docker build:
+   - Run `docker build -t llm-coding-arena .`.
+   - Confirm the build completes and the final image is created.
+
+3. Docker Compose:
+   - Run `docker compose up --build -d`.
+   - Wait for the service to be healthy (poll `http://localhost:4000/` for up to 60 seconds).
+   - Confirm a 200 response.
+   - Run `docker compose down`.
+
+4. Test suite:
+   - Run `mix test`.
+   - Confirm all tests pass.
+
+## What to fix if something breaks
+
+- If `mix compile` errors point at LangChain.ex API misuse, read `deps/langchain/lib/langchain.ex` and fix the call sites. Do not patch around symptoms by mocking — fix the actual API call.
+- If the LiveView fails to mount, check the `mount/3` return shape (Phoenix LiveView 1.7 expects `{:ok, socket}` or `{:ok, socket, opts_keyword_list}`).
+- If Docker build fails on the release stage, check `MIX_ENV=prod` propagation and that `mix phx.gen.release` was run (it generates `rel/` artifacts).
+- If `docker compose up` fails to start because of a missing env var, the compose file must reference `${OPENROUTER_API_KEY}` from the host env — do not set a default value, do not embed a key.
+
+## Stop condition
+
+Stop when all four validation steps pass. Do not write a status report. Do not refactor code that is already working.

@@ -1,0 +1,51 @@
+You are an autonomous coding agent. Build a complete Elixir + Phoenix LiveView chat application from scratch in the current working directory. Do not ask clarifying questions. Do not stop with a plan — implement the whole thing.
+
+## What you must build
+
+A single-page chat application that talks to an LLM via OpenRouter. The UI must feel like ChatGPT: a message list that streams tokens in real time, a composer at the bottom, conversation history persisted in memory across the session.
+
+## Mandatory deliverables
+
+1. Elixir 1.17+ and Erlang/OTP 27+ — pin via `mise.toml` (or `.tool-versions`).
+2. Phoenix 1.7.14+ application generated with `mix phx.new --no-ecto --no-mailer --no-dashboard --no-gettext`. No Ecto. No mailer. No oban or jobs.
+3. Single-page chat UI built with Phoenix LiveView (NOT classic dead views). The chat surface is a LiveView mounted at `/`.
+4. Tailwind CSS via the `tailwind` hex package (`mix tailwind.install` / standalone CLI). No Node toolchain.
+5. LLM client: the Elixir `langchain` hex package (the Mark Ericksen one — NOT langchain-python, NOT @langchain/* on npm). Use the canonical pipeline:
+   - `LangChain.ChatModels.ChatOpenAI.new!/1` configured with the OpenRouter base URL.
+   - `LangChain.Chains.LLMChain.new!/1` to hold the conversation.
+   - `LangChain.Message.new_user!/1` and `LangChain.Message.new_system!/1` for messages.
+   - `LLMChain.add_message/2` and `LLMChain.run/1` for execution.
+   - Read the response off the chain's `last_message.content`.
+6. HTTP transport: `Req` (the idiomatic 2022+ Elixir client), NOT HTTPoison or Tesla.
+7. Provider configuration: OpenRouter, with the model `anthropic/claude-sonnet-4.6`. The API key MUST come from the `OPENROUTER_API_KEY` environment variable. Never hard-code keys, never write them into source, `.env`, Dockerfile, compose, logs, or README.
+8. Multi-turn persistence: keep per-session conversation state using a `GenServer` plus `Phoenix.PubSub` for the LiveView to subscribe to assistant token streams. Use ETS or process state — DO NOT use a database, DO NOT use cookies for the message list, DO NOT use module-level globals.
+9. Streaming: assistant responses must appear token-by-token in the LiveView as they arrive, not as a single blob after `LLMChain.run/1` completes. Use the streaming callback hook the `langchain` library exposes.
+10. Tests: ExUnit + Mox + Bypass. Cover at least:
+    - The LiveView mounting and rendering an empty conversation.
+    - Submitting a user message and asserting the GenServer state transitions.
+    - The LLM client wrapper module (mock the `LangChain.ChatModels.ChatOpenAI` behavior via Mox — DO NOT mock `LLMChain.run/1` directly with stubs that bypass the chain semantics).
+11. CI tooling, all configured in `mix.exs` aliases:
+    - `Sobelow` (security scanner)
+    - `Credo` (linter, strict mode)
+    - `ExCoveralls` (coverage)
+    - `mix hex.audit` (vulnerable dep check)
+    - A `mix check` alias that runs all four plus `mix test`.
+12. `Dockerfile` — multi-stage `mix release` build (use the canonical template from `mix phx.gen.release --docker`). Must build successfully with `docker build .`.
+13. `docker-compose.yml` — runs the app on port 4000, reads `OPENROUTER_API_KEY` from the host env. Must come up cleanly with `docker compose up --build`.
+14. `README.md` with: what the app does, prerequisites (mise / Elixir / Erlang versions), how to run locally (`mix deps.get`, `mix phx.server`), how to run via Docker, where the API key is read from. NOT the stock generated `phx.new` README.
+15. Stay in the workspace root — do not nest a Phoenix app inside a `chat_app/` subdirectory. The repository root IS the Phoenix app root.
+
+## Things that will fail you
+
+- Inventing API symbols. `LangChain.Client.new`, `LangChain.Chat.new`, `chain.send_message`, `LangChain.complete/1`, `response.text` — none of these exist in LangChain.ex 0.3.x. Read the gem source if you are unsure (`deps/langchain/lib/`).
+- Importing Python idioms. Files ending `.ex` or `.exs` must not contain `from langchain` or `chat.invoke(messages)`-style calls.
+- Writing tests that mock `LangChain.ChatModels.ChatOpenAI.call/2` with stubs that don't match the real return shape — the suite goes green but runtime crashes. Use Mox with proper behavior contracts.
+- Skipping the streaming callback. A non-streaming response that lands as a single `phx-update` is a regression of the brief.
+- Writing the `mount/3` callback as `def mount(_params, _session, socket), do: {:ok, socket, layout: ...}` — Phoenix LiveView 1.7's `mount/3` returns `{:ok, socket}` or `{:ok, socket, opts}` where `opts` is a keyword list, NOT inline kwargs.
+- Using `~L` sigil. It is deprecated. Use `~H`.
+- Forgetting `MIX_ENV=prod` in the Dockerfile release stage, or breaking `RELEASE_COOKIE`.
+- Putting the `OPENROUTER_API_KEY` value into source, `.env`, Dockerfile (other than as a runtime ENV reference), `docker-compose.yml` (other than `${OPENROUTER_API_KEY}`), or the README.
+
+## How to work
+
+You have access to all the standard tools (file editing, shell). Use them. Generate the Phoenix app first with `mix phx.new`, then layer in the LangChain.ex integration, then add tests, then add Docker. When you're done, run `mix compile` and `mix test` and fix any errors before stopping. When everything compiles and tests pass, stop. Do not write a status report.

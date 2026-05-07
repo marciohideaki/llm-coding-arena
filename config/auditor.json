@@ -1,0 +1,72 @@
+{
+  "schema_version": "1",
+  "default_judge": "claude_opus_4_7",
+  "judge_models": {
+    "claude_opus_4_7": {
+      "provider": "anthropic",
+      "model": "claude-opus-4-7",
+      "max_tokens": 8000,
+      "temperature": 0.0,
+      "approx_cost_per_audit_usd": 0.20
+    },
+    "claude_haiku_4_5": {
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "max_tokens": 8000,
+      "temperature": 0.0,
+      "approx_cost_per_audit_usd": 0.02
+    },
+    "gpt_5_5_codex_low": {
+      "provider": "openai_codex_cli",
+      "model": "gpt-5.5",
+      "reasoning_effort": "low",
+      "approx_cost_per_audit_usd": 0.30
+    }
+  },
+  "rubric_weights": {
+    "deliverable_completeness": 25,
+    "library_api_correctness":  20,
+    "test_quality":             15,
+    "error_handling":           10,
+    "persistence":              10,
+    "frontend_realtime":        10,
+    "architecture":              5,
+    "production_readiness":      5
+  },
+  "tier_thresholds": {
+    "A": 80,
+    "B": 60,
+    "C": 40,
+    "D": 0
+  },
+  "lib_source_path": "lib_source/langchain-0.3.x",
+  "canonical_symbols": [
+    "LangChain.ChatModels.ChatOpenAI.new!",
+    "LangChain.Chains.LLMChain.new!",
+    "LangChain.Chains.LLMChain.add_message",
+    "LangChain.Chains.LLMChain.run",
+    "LangChain.Message.new_user!",
+    "LangChain.Message.new_system!",
+    "LangChain.Message.new_assistant!"
+  ],
+  "hallucination_symbols": [
+    "LangChain.Client.new",
+    "LangChain.Chat.new",
+    "LangChain.complete",
+    "LangChain.send_message",
+    "chain.send_message",
+    "chain.invoke",
+    "response.text",
+    "response.output_text"
+  ],
+  "deterministic_checks": {
+    "mix_exs_must_contain": [":phoenix", ":phoenix_live_view", ":langchain", ":req"],
+    "dockerfile_must_contain": ["MIX_ENV=prod"],
+    "compose_must_contain": ["OPENROUTER_API_KEY", "4000"],
+    "test_dir_min_files": 3
+  },
+  "budget": {
+    "default_per_run_usd_cap": 0.50,
+    "default_total_usd_cap": 10.0
+  }
+}
