@@ -118,7 +118,8 @@ git clone https://github.com/marciohideaki/llm-coding-arena.git
 cd llm-coding-arena
 
 # 2. Vendor the LangChain.ex source (one-time; pinned in lib_source/VERSION)
-./scripts/fetch_lib_source.sh
+python scripts/fetch_lib_source.py    # cross-platform
+# or on Unix: ./scripts/fetch_lib_source.sh
 
 # 3. Install the only non-stdlib Python dep (judge dispatcher)
 pip install --user anthropic
@@ -133,24 +134,144 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 
 ## Quick Start
 
-End-to-end smoke against the cheapest viable model (~$0.01 per benchmark + ~$0.20 per audit):
+### Windows (run.bat)
+
+A convenience `run.bat` script is provided for Windows. It vendors `lib_source`, runs the benchmark, and audits the result in one step:
+
+```bat
+REM Claude Code models (runner: claude -p)
+run.bat YOUR_ANTHROPIC_API_KEY claude_code_opus_4_7 config/claude_code_models.json
+run.bat YOUR_ANTHROPIC_API_KEY claude_code_opus_sonnet config/claude_code_models.json
+
+REM Claude Code via OpenRouter -> DeepSeek (deepclaude pattern)
+set OPENROUTER_API_KEY=sk-or-...
+run.bat YOUR_ANTHROPIC_API_KEY claude_code_deepseek_v4_pro_or config/claude_code_models.json
+```
+
+### Linux / macOS
 
 ```bash
-# 1. Run the benchmark for one model
+export OPENROUTER_API_KEY="sk-or-..."
+export ANTHROPIC_API_KEY="sk-ant-..."
+```
+
+#### Runner: opencode (most models)
+
+```bash
+# DeepSeek V4 Flash — cheapest smoke test (~$0.01)
 python3 scripts/run_benchmark.py --model deepseek_v4_flash \
     --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
 
-# 2. Audit the result (judge = Claude Opus 4.7 by default)
+# Claude Opus 4.7 via OpenRouter (~$8-15)
+python3 scripts/run_benchmark.py --model claude_opus_4_7 \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# Claude Sonnet 4.6 via OpenRouter (~$3-5)
+python3 scripts/run_benchmark.py --model claude_sonnet_4_6 \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# Kimi K2.6 (~$1-3)
+python3 scripts/run_benchmark.py --model kimi_k2_6 \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# DeepSeek V4 Pro (~$0.50-2)
+python3 scripts/run_benchmark.py --model deepseek_v4_pro \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# Gemini 3.1 Pro (~$1-4)
+python3 scripts/run_benchmark.py --model gemini_3_1_pro \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# Grok 4.3 (~$2-5)
+python3 scripts/run_benchmark.py --model grok_4_3 \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# Qwen 3.6 Plus (~$0.05)
+python3 scripts/run_benchmark.py --model qwen3_6_plus \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# MiniMax M2.7 (~$0.50-2)
+python3 scripts/run_benchmark.py --model minimax_m2_7 \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# GLM 5.1 (Z.ai) (~$0.50-2)
+python3 scripts/run_benchmark.py --model glm_5_1 \
+    --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+```
+
+#### Runner: codex (GPT 5.x)
+
+```bash
+# GPT 5.5 via Codex CLI (~$10-16, xhigh reasoning)
+python3 scripts/run_benchmark.py --model gpt_5_5_codex
+```
+
+#### Runner: claude (Claude Code CLI)
+
+```bash
+# Claude Code Opus 4.7 — native harness (~$8-15)
+python3 scripts/run_benchmark.py --model claude_code_opus_4_7 \
+    --models-config config/claude_code_models.json
+
+# Claude Code Opus + Sonnet subagent
+python3 scripts/run_benchmark.py --model claude_code_opus_sonnet \
+    --models-config config/claude_code_models.json
+
+# Claude Code -> OpenRouter -> DeepSeek V4 Pro (deepclaude)
+python3 scripts/run_benchmark.py --model claude_code_deepseek_v4_pro_or \
+    --models-config config/claude_code_models.json
+```
+
+### Audit and inspect results
+
+```bash
+# Audit a single model (judge = Claude Opus 4.7 by default)
 python3 scripts/run_audit.py --model deepseek_v4_flash
 
-# 3. Inspect
+# Audit all completed runs
+python3 scripts/run_audit.py --all
+
+# Audit with a cheaper judge
+python3 scripts/run_audit.py --all --judge claude_haiku_4_5
+
+# Re-audit with budget cap
+python3 scripts/run_audit.py --all --re-audit --audit-judge-budget-usd 5
+
+# Inspect a single audit
 cat results/deepseek_v4_flash/audit.json | jq '{tier, total, halls: (.api_claims | map(select(.claim == "hallucinated_used")) | map(.symbol))}'
 
-# 4. Read the consolidated report
+# Read the consolidated report
 cat docs/quality_report.md
 ```
 
-A full cloud sweep (11 models pre-configured) runs ~$60–$100 + ~$3–$9 in audit fees. The full plan is in [`docs/en/getting-started.md`](docs/en/getting-started.md).
+### Runtime validation (optional)
+
+```bash
+# Boot the generated app, run docker build/compose, browser probe
+python3 scripts/analyze_results_runtime.py --model deepseek_v4_flash
+python3 scripts/analyze_results_runtime.py --all
+```
+
+### Model reference
+
+| Slug | Runner | Provider | Approx. cost | Config file |
+|---|---|---|---|---|
+| `deepseek_v4_flash` | opencode | OpenRouter | ~$0.01 | models.json |
+| `qwen3_6_plus` | opencode | OpenRouter | ~$0.05 | models.json |
+| `deepseek_v4_pro` | opencode | OpenRouter | ~$0.50-2 | models.json |
+| `minimax_m2_7` | opencode | OpenRouter | ~$0.50-2 | models.json |
+| `glm_5_1` | opencode | Z.ai | ~$0.50-2 | models.json |
+| `kimi_k2_6` | opencode | OpenRouter | ~$1-3 | models.json |
+| `gemini_3_1_pro` | opencode | OpenRouter | ~$1-4 | models.json |
+| `grok_4_3` | opencode | OpenRouter | ~$2-5 | models.json |
+| `claude_sonnet_4_6` | opencode | OpenRouter | ~$3-5 | models.json |
+| `claude_opus_4_7` | opencode | OpenRouter | ~$8-15 | models.json |
+| `gpt_5_5_codex` | codex | OpenAI | ~$10-16 | models.json |
+| `claude_code_opus_4_7` | claude | Anthropic | ~$8-15 | claude_code_models.json |
+| `claude_code_opus_sonnet` | claude | Anthropic | ~$8-15 | claude_code_models.json |
+| `claude_code_deepseek_v4_pro_or` | claude | OpenRouter | ~$0.50-2 | claude_code_models.json |
+
+A full cloud sweep (11+ models) runs ~$60–$100 + ~$3–$9 in audit fees. The full plan is in [`docs/en/getting-started.md`](docs/en/getting-started.md).
 
 <p align="center">
   <img src="docs/assets/screenshots/feature-main.png" alt="Sample quality report" width="80%" />
@@ -273,7 +394,9 @@ scripts/
 ├── run_audit.py            # CLI: judge + verifier + quality_report.md aggregator
 ├── analyze_results_runtime.py  # Boot Phoenix + Docker + browser per project
 ├── browser_probe.mjs       # Headless Chromium probe of the LiveView WebSocket
-├── fetch_lib_source.sh     # One-time vendoring of LangChain.ex hex tarball
+├── fetch_lib_source.py     # Cross-platform vendoring of LangChain.ex (Python)
+├── fetch_lib_source.sh     # Unix-only vendoring (bash)
+├── tests/                  # Unit tests (98 tests, unittest)
 └── benchmark/              # Python package
     ├── util.py             # JSON I/O, hashing, formatting
     ├── backends.py         # OllamaBackend, LlamaSwapBackend (preflight: unload/preload/health)
@@ -368,15 +491,27 @@ O `lib_source/langchain-0.3.x/` é o que torna a detecção automática: quando 
 ```bash
 git clone https://github.com/marciohideaki/llm-coding-arena.git
 cd llm-coding-arena
-./scripts/fetch_lib_source.sh
+python scripts/fetch_lib_source.py   # cross-platform (ou ./scripts/fetch_lib_source.sh no Unix)
 pip install --user anthropic
 export OPENROUTER_API_KEY="sk-or-..."
 export ANTHROPIC_API_KEY="sk-ant-..."
 
+# Runner opencode (maioria dos modelos, precisa de OPENROUTER_API_KEY)
 python3 scripts/run_benchmark.py --model deepseek_v4_flash \
     --opencode-config "$(realpath ~/.config/opencode/opencode.json)"
+
+# Runner claude (Claude Code CLI, precisa de ANTHROPIC_API_KEY)
+python3 scripts/run_benchmark.py --model claude_code_opus_4_7 \
+    --models-config config/claude_code_models.json
+
+# Auditar resultado
 python3 scripts/run_audit.py --model deepseek_v4_flash
 cat docs/quality_report.md
+```
+
+No **Windows**, use o script `run.bat`:
+```bat
+run.bat SUA_ANTHROPIC_API_KEY claude_code_opus_4_7 config/claude_code_models.json
 ```
 
 ### Documentação completa em PT-BR
