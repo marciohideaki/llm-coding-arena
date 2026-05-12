@@ -15,7 +15,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -252,23 +251,34 @@ def parse_judge_json(raw: str) -> dict[str, Any]:
     return json.loads(s)
 
 
+_GREP_EXTENSIONS = (".ex", ".exs", ".heex")
+
+
 def _grep(pattern: str, path: Path) -> list[str]:
-    """Return file:line entries where pattern appears. Empty list if no match or path missing."""
+    """Return file:line entries where pattern appears. Empty list if no match or path missing.
+
+    Pure-Python replacement for ``grep -rn --include=*.ex --include=*.exs --include=*.heex``.
+    Produces output in the same ``filepath:lineno:line_content`` format.
+    """
     if not path.exists():
         return []
     try:
-        proc = subprocess.run(
-            ["grep", "-rn", "--include=*.ex", "--include=*.exs", "--include=*.heex", pattern, str(path)],
-            capture_output=True,
-            text=True,
-            timeout=20,
-            check=False,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+        regex = re.compile(pattern)
+    except re.error:
         return []
-    if proc.returncode not in (0, 1):
-        return []
-    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    results: list[str] = []
+    for ext in _GREP_EXTENSIONS:
+        for file_path in sorted(path.rglob(f"*{ext}")):
+            if not file_path.is_file():
+                continue
+            try:
+                text = file_path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for lineno, line in enumerate(text.splitlines(), start=1):
+                if regex.search(line):
+                    results.append(f"{file_path}:{lineno}:{line.strip()}")
+    return results
 
 
 def verify_api_claims(

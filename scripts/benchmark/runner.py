@@ -16,8 +16,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import signal
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -74,16 +74,38 @@ class RunResult:
 
 def _kill_stale(proc_names: tuple[str, ...]) -> None:
     """Best-effort: kill stragglers from prior runs that may hold sqlite locks."""
-    for name in proc_names:
-        try:
-            subprocess.run(
-                ["pkill", "-f", name],
-                capture_output=True,
-                check=False,
-                timeout=5,
-            )
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            pass
+    if sys.platform == "win32":
+        _IMAGE_MAP = {
+            "opencode": "opencode.exe",
+            "codex exec": "codex.exe",
+            "claude -p": "claude.exe",
+        }
+        killed: set[str] = set()
+        for name in proc_names:
+            image = _IMAGE_MAP.get(name)
+            if not image or image in killed:
+                continue
+            killed.add(image)
+            try:
+                subprocess.run(
+                    ["taskkill", "/F", "/IM", image],
+                    capture_output=True,
+                    check=False,
+                    timeout=5,
+                )
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                pass
+    else:
+        for name in proc_names:
+            try:
+                subprocess.run(
+                    ["pkill", "-f", name],
+                    capture_output=True,
+                    check=False,
+                    timeout=5,
+                )
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                pass
 
 
 def build_opencode_command(prompt_path: Path, project_dir: Path, opencode_config: Path) -> list[str]:
@@ -104,6 +126,14 @@ def build_opencode_command(prompt_path: Path, project_dir: Path, opencode_config
 def build_codex_command(prompt_path: Path, project_dir: Path, reasoning: str = "high") -> list[str]:
     if not shutil.which("codex"):
         raise RuntimeError("codex not found on PATH")
+    if sys.platform == "win32":
+        return [
+            "codex",
+            "exec",
+            "-C", str(project_dir.resolve()),
+            "-c", f"model_reasoning_effort={reasoning}",
+            f"--prompt-file={prompt_path.resolve()}",
+        ]
     return [
         "bash",
         "-lc",
@@ -151,7 +181,7 @@ def _spawn_and_stream(
         except subprocess.TimeoutExpired:
             timed_out = True
             try:
-                proc.send_signal(signal.SIGTERM)
+                proc.terminate()
                 exit_code = proc.wait(timeout=15)
             except subprocess.TimeoutExpired:
                 proc.kill()

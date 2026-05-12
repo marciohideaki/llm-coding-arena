@@ -55,7 +55,8 @@ node --version       # 20+
 ```bash
 git clone https://github.com/marciohideaki/llm-coding-arena.git
 cd llm-coding-arena
-./scripts/fetch_lib_source.sh
+python scripts/fetch_lib_source.py   # cross-platform
+# ou no Unix: ./scripts/fetch_lib_source.sh
 pip install --user anthropic
 npm install -g puppeteer    # opcional
 export OPENROUTER_API_KEY="sk-or-..."

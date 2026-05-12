@@ -67,7 +67,7 @@ scripts/
 - **Editing a prompt** (`prompts/*.txt`) changes the benchmark identity. Re-run all models or document why a partial re-run is acceptable. The `prompt_sha256` invariant catches accidental drift.
 - **Adding a model**: append to `config/models.json` with a `selection_reason` paragraph. Cloud models default `enable_followup: true`, local default `false`. Skip local models with `skip_by_default: true` until warmup verifies them.
 - **Changing rubric weights** (`config/auditor.json`): bump `auditor.SCHEMA_VERSION` and re-run audits. Old `audit.json` files become invalid for direct comparison.
-- **Updating LangChain.ex source**: `./scripts/fetch_lib_source.sh` re-fetches the pinned hex version. The pinned version is in `lib_source/VERSION`. Bumping it changes the auditor's ground truth — re-run audits and bump `auditor.SCHEMA_VERSION` if API surface changed.
+- **Updating LangChain.ex source**: `python scripts/fetch_lib_source.py` re-fetches the pinned hex version (cross-platform). The Unix-only `./scripts/fetch_lib_source.sh` also remains available. The pinned version is in `lib_source/VERSION`. Bumping it changes the auditor's ground truth — re-run audits and bump `auditor.SCHEMA_VERSION` if API surface changed.
 
 ## Cost discipline
 
