@@ -67,7 +67,7 @@ def maybe_load_existing_result(slug_dir: Path) -> dict | None:
     if not rj.exists():
         return None
     try:
-        return json.loads(rj.read_text())
+        return json.loads(rj.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return None
 
@@ -108,7 +108,7 @@ def write_quality_report(
             f"| {hallucinations} "
             f"| {disagreements} |"
         )
-    out_path.write_text("\n".join(lines) + "\n")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
@@ -117,7 +117,7 @@ def main(argv: list[str]) -> int:
 
     cfg_path = repo_root / args.auditor_config
     cfg = AuditConfig.load(cfg_path)
-    audit_prompt = (repo_root / args.audit_prompt).read_text()
+    audit_prompt = (repo_root / args.audit_prompt).read_text(encoding="utf-8")
 
     results_dir = repo_root / args.results_dir
     if args.all:
@@ -141,7 +141,7 @@ def main(argv: list[str]) -> int:
         audit_path = slug_dir / "audit.json"
         if audit_path.exists() and not args.re_audit:
             print(f"[skip] {slug}: audit.json exists (use --re-audit to overwrite)")
-            existing = json.loads(audit_path.read_text())
+            existing = json.loads(audit_path.read_text(encoding="utf-8"))
             audited.append((slug, existing, maybe_load_existing_result(slug_dir)))
             continue
 
@@ -171,7 +171,7 @@ def main(argv: list[str]) -> int:
             )
         audited.append((
             slug,
-            json.loads(audit_path.read_text()) if audit_path.exists() else result.to_dict(),
+            json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.exists() else result.to_dict(),
             maybe_load_existing_result(slug_dir),
         ))
 

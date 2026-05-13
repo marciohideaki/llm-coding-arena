@@ -22,13 +22,13 @@ def load_results(results_dir: Path) -> list[dict[str, Any]]:
         if not rj.exists():
             continue
         try:
-            data = json.loads(rj.read_text())
+            data = json.loads(rj.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             continue
         aj = slug_dir / "audit.json"
         if aj.exists():
             try:
-                data["__audit__"] = json.loads(aj.read_text())
+                data["__audit__"] = json.loads(aj.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 pass
         out.append(data)

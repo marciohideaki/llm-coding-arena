@@ -64,7 +64,7 @@ class AuditConfig:
 
     @classmethod
     def load(cls, path: Path) -> "AuditConfig":
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         return cls(**data)
 
 
@@ -205,13 +205,22 @@ def call_judge_anthropic(
 
     client = Anthropic(api_key=api_key)
     t0 = time.monotonic()
-    resp = client.messages.create(
-        model=judge_cfg["model"],
-        max_tokens=judge_cfg.get("max_tokens", 8000),
-        temperature=judge_cfg.get("temperature", 0.0),
-        system=system_prompt,
-        messages=[{"role": "user", "content": user_message}],
-    )
+    kwargs: dict[str, Any] = {
+        "model": judge_cfg["model"],
+        "max_tokens": judge_cfg.get("max_tokens", 8000),
+        "system": system_prompt,
+        "messages": [{"role": "user", "content": user_message}],
+    }
+    if "temperature" in judge_cfg:
+        kwargs["temperature"] = judge_cfg["temperature"]
+    try:
+        resp = client.messages.create(**kwargs)
+    except Exception as e:
+        if "temperature" in str(e):
+            kwargs.pop("temperature", None)
+            resp = client.messages.create(**kwargs)
+        else:
+            raise
     elapsed = time.monotonic() - t0
     text = "".join(block.text for block in resp.content if getattr(block, "text", None))
     # Anthropic API doesn't return cost directly; estimate from token counts using local table
@@ -400,7 +409,7 @@ def cap_library_api_correctness(
             f"capped to 5 by verifier ({len(discrepancies)} discrepancy/ies between judge claims and lib_source grep)"
         )
         # Recompute total
-        new["total"] = sum(d.get("value", 0) for d in scores.values())
+        new["total"] = sum(d.get("value", 0) for d in scores.values() if isinstance(d, dict))
         # Recompute tier
         total = new["total"]
         if total >= 80:
@@ -484,5 +493,5 @@ def audit_one(
     )
 
     out_path = slug_dir / "audit.json"
-    out_path.write_text(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    out_path.write_text(json.dumps(result.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
     return result

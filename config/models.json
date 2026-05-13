@@ -102,9 +102,9 @@
     },
     {
       "slug": "glm_5_1",
-      "id": "zai/glm-5.1",
+      "id": "openrouter/z-ai/glm-5.1",
       "label": "Z.ai GLM 5.1",
-      "provider": "zai",
+      "provider": "openrouter",
       "runner_type": "opencode",
       "enable_followup": true,
       "selection_reason": "Z.ai coding plan endpoint. Included to compare a dedicated coding-plan model against the same benchmark and audit rubric."

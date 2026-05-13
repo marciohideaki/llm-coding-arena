@@ -108,52 +108,59 @@ def _kill_stale(proc_names: tuple[str, ...]) -> None:
                 pass
 
 
-def build_opencode_command(prompt_path: Path, project_dir: Path, opencode_config: Path) -> list[str]:
-    if not shutil.which("opencode"):
+def build_opencode_command(
+    prompt_path: Path,
+    project_dir: Path,
+    opencode_config: Path,
+    model_id: str | None = None,
+) -> list[str]:
+    exe = shutil.which("opencode")
+    if not exe:
         raise RuntimeError("opencode not found on PATH")
-    return [
-        "opencode",
+    cmd = [
+        exe,
         "run",
-        "--agent",
-        "build",
-        "--format",
-        "json",
-        f"--prompt-file={prompt_path}",
-        f"--cwd={project_dir}",
+        "--agent", "build",
+        "--format", "json",
+        "--dangerously-skip-permissions",
+        "--dir", str(project_dir),
     ]
+    if model_id:
+        cmd.extend(["-m", model_id])
+    cmd.append(prompt_path.read_text(encoding="utf-8"))
+    return cmd
 
 
-def build_codex_command(prompt_path: Path, project_dir: Path, reasoning: str = "high") -> list[str]:
-    if not shutil.which("codex"):
+def build_codex_command(project_dir: Path, reasoning: str = "high") -> list[str]:
+    """Build codex exec args.  The prompt is piped via stdin (not as a CLI arg)."""
+    exe = shutil.which("codex")
+    if not exe:
         raise RuntimeError("codex not found on PATH")
-    if sys.platform == "win32":
-        return [
-            "codex",
-            "exec",
-            "-C", str(project_dir.resolve()),
-            "-c", f"model_reasoning_effort={reasoning}",
-            f"--prompt-file={prompt_path.resolve()}",
-        ]
     return [
-        "bash",
-        "-lc",
-        f"codex exec -C {project_dir.resolve()} -c model_reasoning_effort={reasoning} "
-        f"--prompt-file={prompt_path.resolve()}",
+        exe,
+        "exec",
+        "-C", str(project_dir.resolve()),
+        "-c", f"model_reasoning_effort={reasoning}",
+        "--full-auto",
+        "--json",
+        "-",   # read prompt from stdin
     ]
 
 
-def build_claude_command(prompt_text: str, model: str) -> list[str]:
-    if not shutil.which("claude"):
+def build_claude_command(model: str) -> list[str]:
+    """Build claude CLI args. The prompt is piped via stdin (not as a CLI arg)
+    to avoid Windows cmd.exe mangling special characters in the prompt text."""
+    exe = shutil.which("claude")
+    if not exe:
         raise RuntimeError("claude (Claude Code CLI) not found on PATH")
     return [
-        "claude",
+        exe,
         "-p",
         "--model",
         model,
         "--output-format",
         "stream-json",
         "--dangerously-skip-permissions",
-        prompt_text,
     ]
 
 
@@ -164,8 +171,12 @@ def _spawn_and_stream(
     timeout_seconds: int,
     stdout_path: Path,
     stderr_path: Path,
+    stdin_data: bytes | None = None,
 ) -> tuple[int | None, bool]:
-    """Run cmd, tee stdout to stdout_path and stderr to stderr_path. Returns (exit_code, timed_out)."""
+    """Run cmd, tee stdout to stdout_path and stderr to stderr_path. Returns (exit_code, timed_out).
+
+    If stdin_data is provided, it is written to the process's stdin then the pipe is closed.
+    """
     stdout_path.parent.mkdir(parents=True, exist_ok=True)
     timed_out = False
     with stdout_path.open("wb") as out_f, stderr_path.open("wb") as err_f:
@@ -173,9 +184,13 @@ def _spawn_and_stream(
             cmd,
             cwd=str(cwd),
             env=env,
+            stdin=subprocess.PIPE if stdin_data else None,
             stdout=out_f,
             stderr=err_f,
         )
+        if stdin_data:
+            proc.stdin.write(stdin_data)
+            proc.stdin.close()
         try:
             exit_code = proc.wait(timeout=timeout_seconds)
         except subprocess.TimeoutExpired:
@@ -222,7 +237,7 @@ def _accumulate_usage_from_ndjson(stream_path: Path) -> tuple[dict[str, dict[str
                 usage_total[k] = max(usage_total[k], int(usage.get(k, 0) or 0))
             num_turns = int(ev.get("num_turns", num_turns) or num_turns)
 
-        # Pattern 2: opencode-style per-step usage
+        # Pattern 2a: opencode-style per-step usage (flat fields)
         if ev.get("type") in {"assistant", "step", "message"}:
             num_turns += 1 if ev.get("type") == "assistant" else 0
             usage = ev.get("usage") or {}
@@ -245,9 +260,40 @@ def _accumulate_usage_from_ndjson(stream_path: Path) -> tuple[dict[str, dict[str
             except (TypeError, ValueError):
                 pass
 
+        # Pattern 2b: opencode step_finish with nested part.tokens / part.cost
+        if ev.get("type") == "step_finish":
+            part = ev.get("part") or {}
+            tokens = part.get("tokens") or {}
+            cost_val = part.get("cost") or 0
+            if tokens or cost_val:
+                num_turns += 1
+                cache = tokens.get("cache") or {}
+                model = "unknown"
+                slot = model_usage.setdefault(model, {
+                    "inputTokens": 0,
+                    "outputTokens": 0,
+                    "cacheReadInputTokens": 0,
+                    "cacheCreationInputTokens": 0,
+                    "costUSD": 0.0,
+                })
+                slot["inputTokens"] += int(tokens.get("input", 0) or 0)
+                slot["outputTokens"] += int(tokens.get("output", 0) or 0)
+                slot["cacheReadInputTokens"] += int(cache.get("read", 0) or 0)
+                slot["cacheCreationInputTokens"] += int(cache.get("write", 0) or 0)
+                # Accumulate into usage_total as well
+                usage_total["input_tokens"] += int(tokens.get("input", 0) or 0)
+                usage_total["output_tokens"] += int(tokens.get("output", 0) or 0)
+                usage_total["cache_read_input_tokens"] += int(cache.get("read", 0) or 0)
+                usage_total["cache_creation_input_tokens"] += int(cache.get("write", 0) or 0)
+                try:
+                    slot["costUSD"] += float(cost_val or 0)
+                    total_cost += float(cost_val or 0)
+                except (TypeError, ValueError):
+                    pass
+
         # Pattern 3: tool_use events
         if ev.get("type") == "tool_use":
-            tname = ev.get("name", "unknown")
+            tname = ev.get("name") or (ev.get("part") or {}).get("tool") or "unknown"
             tool_counts[tname] = tool_counts.get(tname, 0) + 1
 
     return model_usage, total_cost, usage_total, num_turns, tool_counts
@@ -261,11 +307,12 @@ def run_phase(
     timeout_seconds: int,
     stdout_path: Path,
     stderr_path: Path,
+    stdin_data: bytes | None = None,
 ) -> PhaseResult:
     p = PhaseResult(name=name, started_at=utc_now_iso())
     t0 = monotonic_seconds()
     try:
-        exit_code, timed_out = _spawn_and_stream(cmd, cwd, env, timeout_seconds, stdout_path, stderr_path)
+        exit_code, timed_out = _spawn_and_stream(cmd, cwd, env, timeout_seconds, stdout_path, stderr_path, stdin_data=stdin_data)
     except Exception as e:
         p.status = "failed"
         p.stall_reason = f"spawn failed: {e}"
@@ -315,7 +362,7 @@ def run_model(
         slug=slug,
         label=label,
         runner_type=runner_type,
-        prompt_sha256=text_sha256(prompt_path.read_text()),
+        prompt_sha256=text_sha256(prompt_path.read_text(encoding="utf-8")),
         started_at=utc_now_iso(),
         paths={
             "project_dir": str(project_dir),
@@ -327,37 +374,42 @@ def run_model(
     )
 
     # Phase 1
+    stdin_data: bytes | None = None
     if runner_type == "opencode":
         opencode_cfg = runner_kwargs.get("opencode_config")
         if not opencode_cfg:
             raise RuntimeError("opencode runner needs runner_kwargs['opencode_config']")
-        cmd = build_opencode_command(prompt_path, project_dir, Path(opencode_cfg))
+        cmd = build_opencode_command(prompt_path, project_dir, Path(opencode_cfg), model_id=runner_kwargs.get("model_id"))
     elif runner_type == "codex":
-        cmd = build_codex_command(prompt_path, project_dir, runner_kwargs.get("reasoning", "high"))
+        cmd = build_codex_command(project_dir, runner_kwargs.get("reasoning", "high"))
+        stdin_data = prompt_path.read_bytes()
     elif runner_type == "claude":
-        prompt_text = prompt_path.read_text()
-        cmd = build_claude_command(prompt_text, runner_kwargs.get("model", "claude-opus-4-7"))
+        cmd = build_claude_command(runner_kwargs.get("model", "claude-opus-4-7"))
+        stdin_data = prompt_path.read_bytes()
     else:
         raise RuntimeError(f"unknown runner_type {runner_type!r}")
 
     t0 = monotonic_seconds()
-    p1 = run_phase("phase1", cmd, project_dir, env, timeout_seconds, stream_p1, stderr_p1)
+    p1 = run_phase("phase1", cmd, project_dir, env, timeout_seconds, stream_p1, stderr_p1, stdin_data=stdin_data)
     p1.file_count_after = count_files(project_dir)
     result.phases.append(p1)
 
     # Phase 2 (optional, only if phase 1 completed and a followup is provided)
     if followup_prompt_path and p1.status in {"completed", "completed_with_errors"}:
-        result.followup_prompt_sha256 = text_sha256(followup_prompt_path.read_text())
+        result.followup_prompt_sha256 = text_sha256(followup_prompt_path.read_text(encoding="utf-8"))
+        stdin_data2: bytes | None = None
         if runner_type == "opencode":
-            cmd2 = build_opencode_command(followup_prompt_path, project_dir, Path(runner_kwargs["opencode_config"]))
+            cmd2 = build_opencode_command(followup_prompt_path, project_dir, Path(runner_kwargs["opencode_config"]), model_id=runner_kwargs.get("model_id"))
         elif runner_type == "codex":
-            cmd2 = build_codex_command(followup_prompt_path, project_dir, runner_kwargs.get("reasoning", "high"))
+            cmd2 = build_codex_command(project_dir, runner_kwargs.get("reasoning", "high"))
+            stdin_data2 = followup_prompt_path.read_bytes()
         elif runner_type == "claude":
-            cmd2 = build_claude_command(followup_prompt_path.read_text(), runner_kwargs.get("model", "claude-opus-4-7"))
+            cmd2 = build_claude_command(runner_kwargs.get("model", "claude-opus-4-7"))
+            stdin_data2 = followup_prompt_path.read_bytes()
         else:
             cmd2 = []
         if cmd2:
-            p2 = run_phase("phase2", cmd2, project_dir, env, timeout_seconds, stream_p2, stderr_p2)
+            p2 = run_phase("phase2", cmd2, project_dir, env, timeout_seconds, stream_p2, stderr_p2, stdin_data=stdin_data2)
             p2.file_count_after = count_files(project_dir)
             result.phases.append(p2)
 

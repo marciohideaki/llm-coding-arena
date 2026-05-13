@@ -39,6 +39,25 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
+def _find_opencode_config() -> str | None:
+    """Auto-detect opencode config in standard locations."""
+    candidates = []
+    home = Path.home()
+    candidates.append(home / ".config" / "opencode" / "opencode.json")
+    # XDG_CONFIG_HOME override
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    if xdg:
+        candidates.append(Path(xdg) / "opencode" / "opencode.json")
+    # APPDATA on Windows
+    appdata = os.environ.get("APPDATA")
+    if appdata:
+        candidates.append(Path(appdata) / "opencode" / "opencode.json")
+    for p in candidates:
+        if p.exists():
+            return str(p.resolve())
+    return None
+
+
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
     repo_root = Path(__file__).resolve().parent.parent
@@ -49,7 +68,7 @@ def main(argv: list[str]) -> int:
         results = load_results(results_dir)
         out = repo_root / args.report_out
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(build_report(results))
+        out.write_text(build_report(results), encoding="utf-8")
         print(f"[report] wrote {out}")
         return 0
 
@@ -90,13 +109,16 @@ def main(argv: list[str]) -> int:
 
         runner_kwargs = {}
         if entry.runner_type == "opencode":
-            if not args.opencode_config:
+            oc_config = args.opencode_config or _find_opencode_config()
+            if not oc_config:
                 print(
-                    f"[error] {entry.slug}: opencode runner requires --opencode-config",
+                    f"[error] {entry.slug}: opencode config not found. "
+                    f"Pass --opencode-config or create ~/.config/opencode/opencode.json",
                     file=sys.stderr,
                 )
                 continue
-            runner_kwargs["opencode_config"] = args.opencode_config
+            runner_kwargs["opencode_config"] = oc_config
+            runner_kwargs["model_id"] = entry.id
         elif entry.runner_type == "codex":
             runner_kwargs["reasoning"] = entry.codex_reasoning_effort or "high"
         elif entry.runner_type == "claude":
@@ -126,7 +148,7 @@ def main(argv: list[str]) -> int:
     results = load_results(results_dir)
     out = repo_root / args.report_out
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(build_report(results))
+    out.write_text(build_report(results), encoding="utf-8")
     print(f"[report] wrote {out}")
     return 0
 
