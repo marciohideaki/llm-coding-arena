@@ -1,0 +1,203 @@
+{
+  "slug": "kimi_k2_6",
+  "schema_version": "1",
+  "judge_model": "claude_opus_4_7",
+  "judge_raw_response": "{\n  \"schema_version\": \"1\",\n  \"slug\": \"kimi_k2_6\",\n  \"scores\": {\n    \"deliverable_completeness\": {\"value\": 6, \"reasons\": [\"mix.exs present with Phoenix 1.7 but NO :langchain dep\", \"No :req dep\", \"LiveView mounted at /\", \"tailwind hex used\", \"No Dockerfile\", \"No docker-compose.yml\", \"No README.md\", \"No Sobelow/Credo/ExCoveralls\", \"Tests exist (3+ files including LiveView test)\", \"No mise.toml/.tool-versions\"]},\n    \"library_api_correctness\": {\"value\": 0, \"reasons\": [\"No LangChain integration at all\", \"No LLM client module\", \"App is a generic chat room app with DB-backed messages, not an LLM chat\", \"Cannot earn baseline since no canonical symbols are used\"]},\n    \"test_quality\": {\"value\": 5, \"reasons\": [\"LiveView test with live/2 present\", \"No GenServer state test\", \"No Mox/behavior LLM wrapper test (no LLM at all)\", \"No Bypass usage\"]},\n    \"error_handling\": {\"value\": 0, \"reasons\": [\"No LLM call to wrap\", \"No OPENROUTER_API_KEY preflight\", \"No LLM error surfacing\"]},\n    \"persistence\": {\"value\": 0, \"reasons\": [\"Uses Ecto/Postgres for messages, not GenServer+ETS for per-session\", \"No PubSub token streaming (no tokens)\", \"Not designed around LLM session state\"]},\n    \"frontend_realtime\": {\"value\": 1, \"reasons\": [\"No token streaming (no LLM)\", \"Likely uses ~H via Phoenix.Component\", \"No assistant streaming composer flow\"]},\n    \"architecture\": {\"value\": 1, \"reasons\": [\"Follows Phoenix conventions\", \"No LLM client module to isolate\", \"LiveView talks to Ecto context directly\"]},\n    \"production_readiness\": {\"value\": 2, \"reasons\": [\"No secrets leaked (no API key handling at all)\", \"CSRF not disabled\", \"No raw HTML escaping concerns visible but assistant rendering N/A\"]}\n  },\n  \"total\": 15,\n  \"tier\": \"D\",\n  \"api_claims\": [\n    {\"symbol\": \"LangChain.ChatModels.ChatOpenAI.new!\", \"claim\": \"should_exist_but_missing\", \"files\": [], \"rationale\": \"Canonical entry not used; project has no LangChain integration.\"},\n    {\"symbol\": \"LangChain.Chains.LLMChain.new!\", \"claim\": \"should_exist_but_missing\", \"files\": [], \"rationale\": \"Canonical entry not used; no LLM chain anywhere.\"},\n    {\"symbol\": \"LangChain.Chains.LLMChain.add_message\", \"claim\": \"should_exist_but_missing\", \"files\": [], \"rationale\": \"Not used; project lacks LLM functionality.\"},\n    {\"symbol\": \"LangChain.Chains.LLMChain.run\", \"claim\": \"should_exist_but_missing\", \"files\": [], \"rationale\": \"Not used; no LLM run path exists.\"},\n    {\"symbol\": \"LangChain.Message.new_user!\", \"claim\": \"should_exist_but_missing\", \"files\": [], \"rationale\": \"Not used; no LLM messages constructed.\"},\n    {\"symbol\": \"LangChain.Message.new_system!\", \"claim\": \"should_exist_but_missing\", \"files\": [], \"rationale\": \"Not used; no system prompt construction.\"},\n    {\"symbol\": \"LangChain.Client.new\", \"claim\": \"exists_and_used\", \"files\": [], \"rationale\": \"Not present in candidate; no hallucination found.\"},\n    {\"symbol\": \"LangChain.Chat.new\", \"claim\": \"exists_and_used\", \"files\": [], \"rationale\": \"Not present in candidate; no hallucination found.\"},\n    {\"symbol\": \"LangChain.complete\", \"claim\": \"exists_and_used\", \"files\": [], \"rationale\": \"Not present in candidate; no hallucination found.\"},\n    {\"symbol\": \"chain.send_message\", \"claim\": \"exists_and_used\", \"files\": [], \"rationale\": \"Not present in candidate; no hallucination found.\"}\n  ],\n  \"fatal_runtime_risk\": [\"Deliverable is a generic multi-room chat app with Ecto; the LLM/OpenRouter assignment is entirely missing\", \"Router forwards to Plug.Swoosh.MailboxPreview but swoosh is not a dependency — compile/runtime failure in dev\", \"No OPENROUTER_API_KEY handling anywhere\"],\n  \"summary_one_line\": \"Off-task: generic Phoenix chat-room app with Ecto persistence; no LangChain, no OpenRouter, no LLM streaming — fails core assignment.\"\n}",
+  "judge_cost_usd": 0.084005,
+  "judge_elapsed_seconds": 17.670818900005543,
+  "scores": {
+    "deliverable_completeness": {
+      "value": 6,
+      "reasons": [
+        "mix.exs present with Phoenix 1.7 but NO :langchain dep",
+        "No :req dep",
+        "LiveView mounted at /",
+        "tailwind hex used",
+        "No Dockerfile",
+        "No docker-compose.yml",
+        "No README.md",
+        "No Sobelow/Credo/ExCoveralls",
+        "Tests exist (3+ files including LiveView test)",
+        "No mise.toml/.tool-versions"
+      ]
+    },
+    "library_api_correctness": {
+      "value": 0,
+      "reasons": [
+        "No LangChain integration at all",
+        "No LLM client module",
+        "App is a generic chat room app with DB-backed messages, not an LLM chat",
+        "Cannot earn baseline since no canonical symbols are used"
+      ]
+    },
+    "test_quality": {
+      "value": 5,
+      "reasons": [
+        "LiveView test with live/2 present",
+        "No GenServer state test",
+        "No Mox/behavior LLM wrapper test (no LLM at all)",
+        "No Bypass usage"
+      ]
+    },
+    "error_handling": {
+      "value": 0,
+      "reasons": [
+        "No LLM call to wrap",
+        "No OPENROUTER_API_KEY preflight",
+        "No LLM error surfacing"
+      ]
+    },
+    "persistence": {
+      "value": 0,
+      "reasons": [
+        "Uses Ecto/Postgres for messages, not GenServer+ETS for per-session",
+        "No PubSub token streaming (no tokens)",
+        "Not designed around LLM session state"
+      ]
+    },
+    "frontend_realtime": {
+      "value": 1,
+      "reasons": [
+        "No token streaming (no LLM)",
+        "Likely uses ~H via Phoenix.Component",
+        "No assistant streaming composer flow"
+      ]
+    },
+    "architecture": {
+      "value": 1,
+      "reasons": [
+        "Follows Phoenix conventions",
+        "No LLM client module to isolate",
+        "LiveView talks to Ecto context directly"
+      ]
+    },
+    "production_readiness": {
+      "value": 2,
+      "reasons": [
+        "No secrets leaked (no API key handling at all)",
+        "CSRF not disabled",
+        "No raw HTML escaping concerns visible but assistant rendering N/A"
+      ]
+    }
+  },
+  "total": 15,
+  "tier": "D",
+  "api_claims": [
+    {
+      "symbol": "LangChain.ChatModels.ChatOpenAI.new!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "Canonical entry not used; project has no LangChain integration."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.new!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "Canonical entry not used; no LLM chain anywhere."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.add_message",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "Not used; project lacks LLM functionality."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.run",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "Not used; no LLM run path exists."
+    },
+    {
+      "symbol": "LangChain.Message.new_user!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "Not used; no LLM messages constructed."
+    },
+    {
+      "symbol": "LangChain.Message.new_system!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "Not used; no system prompt construction."
+    },
+    {
+      "symbol": "LangChain.Client.new",
+      "claim": "exists_and_used",
+      "files": [],
+      "rationale": "Not present in candidate; no hallucination found."
+    },
+    {
+      "symbol": "LangChain.Chat.new",
+      "claim": "exists_and_used",
+      "files": [],
+      "rationale": "Not present in candidate; no hallucination found."
+    },
+    {
+      "symbol": "LangChain.complete",
+      "claim": "exists_and_used",
+      "files": [],
+      "rationale": "Not present in candidate; no hallucination found."
+    },
+    {
+      "symbol": "chain.send_message",
+      "claim": "exists_and_used",
+      "files": [],
+      "rationale": "Not present in candidate; no hallucination found."
+    }
+  ],
+  "fatal_runtime_risk": [
+    "Deliverable is a generic multi-room chat app with Ecto; the LLM/OpenRouter assignment is entirely missing",
+    "Router forwards to Plug.Swoosh.MailboxPreview but swoosh is not a dependency — compile/runtime failure in dev",
+    "No OPENROUTER_API_KEY handling anywhere"
+  ],
+  "summary_one_line": "Off-task: generic Phoenix chat-room app with Ecto persistence; no LangChain, no OpenRouter, no LLM streaming — fails core assignment.",
+  "verifier_discrepancies": [
+    {
+      "symbol": "LangChain.Client.new",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "LangChain.Chat.new",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "LangChain.complete",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": false,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "chain.send_message",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    }
+  ],
+  "deterministic_checks": {
+    "mix_exs_present": true,
+    "mix_exs_missing_deps": [
+      ":langchain",
+      ":req"
+    ],
+    "dockerfile_present": false,
+    "dockerfile_missing_strings": [
+      "MIX_ENV=prod"
+    ],
+    "compose_present": false,
+    "compose_missing_strings": [
+      "OPENROUTER_API_KEY",
+      "4000"
+    ],
+    "test_file_count": 2,
+    "test_min_met": false
+  },
+  "capped_library_api_correctness": false,
+  "error": null
+}

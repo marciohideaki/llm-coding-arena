@@ -1,0 +1,152 @@
+{
+  "slug": "deepseek_v4_flash",
+  "schema_version": "1",
+  "judge_model": "claude_opus_4_7",
+  "judge_raw_response": "{\"schema_version\":\"1\",\"slug\":\"deepseek_v4_flash\",\"scores\":{\"deliverable_completeness\":{\"value\":6,\"reasons\":[\"No mise.toml or .tool-versions\",\"mix.exs has Phoenix ~> 1.7 but NO :langchain dep and NO :req dep\",\"LiveView mounted at /\",\"Tailwind via hex\",\"No Sobelow/Credo/ExCoveralls/mix check\",\"No Dockerfile\",\"No docker-compose.yml\",\"No README.md\",\"Tests present including LiveView test\"]},\"library_api_correctness\":{\"value\":0,\"reasons\":[\"This is a generic Phoenix chat room app — no LangChain integration whatsoever\",\"No LLM client module exists\",\"No OpenRouter wiring\",\"Task was to build an LLM chat app; this is multi-user chatroom\"]},\"test_quality\":{\"value\":5,\"reasons\":[\"LiveView test with live/2 present\",\"Context tests with PubSub broadcast assertion\",\"No LLM wrapper test (no LLM at all)\",\"No Mox, no Bypass\"]},\"error_handling\":{\"value\":0,\"reasons\":[\"No LLM calls to handle errors for\",\"No OPENROUTER_API_KEY preflight\",\"No error surfacing to LV from LLM\"]},\"persistence\":{\"value\":3,\"reasons\":[\"Uses Ecto/Postgres for messages — not the required GenServer/ETS per-session\",\"PubSub used for message broadcast (+3)\",\"No GenServer for session state\",\"No streaming tokens (no LLM)\"]},\"frontend_realtime\":{\"value\":1,\"reasons\":[\"No token streaming (no LLM)\",\"Uses ~H presumably via Phoenix.Component\",\"No composer with disable-on-submit shown\",\"Live files not provided in detail\"]},\"architecture\":{\"value\":2,\"reasons\":[\"No LLM client module\",\"Phoenix conventions followed for file layout\",\"LiveView likely thin but no LLM service to delegate to\"]},\"production_readiness\":{\"value\":2,\"reasons\":[\"Signing salt 'CHANGE_ME_SALT' hardcoded in endpoint.ex and config — bad practice but not a real secret\",\"CSRF protection enabled\",\"No raw rendering observed\"]}},\"total\":19,\"tier\":\"D\",\"api_claims\":[{\"symbol\":\"LangChain.ChatModels.ChatOpenAI.new!\",\"claim\":\"should_exist_but_missing\",\"files\":[],\"rationale\":\"Project has no LangChain dependency or usage at all.\"},{\"symbol\":\"LangChain.Chains.LLMChain.new!\",\"claim\":\"should_exist_but_missing\",\"files\":[],\"rationale\":\"No LLMChain usage anywhere in project.\"},{\"symbol\":\"LangChain.Chains.LLMChain.add_message\",\"claim\":\"should_exist_but_missing\",\"files\":[],\"rationale\":\"No LLMChain usage anywhere in project.\"},{\"symbol\":\"LangChain.Chains.LLMChain.run\",\"claim\":\"should_exist_but_missing\",\"files\":[],\"rationale\":\"No LLMChain usage anywhere in project.\"},{\"symbol\":\"LangChain.Message.new_user!\",\"claim\":\"should_exist_but_missing\",\"files\":[],\"rationale\":\"No LangChain.Message usage; Message refers to local Ecto schema ChatApp.Chat.Message.\"},{\"symbol\":\"LangChain.Message.new_system!\",\"claim\":\"should_exist_but_missing\",\"files\":[],\"rationale\":\"No LangChain integration at all.\"}],\"fatal_runtime_risk\":[\"No :langchain dependency declared but task requires LLM chat\",\"No OpenRouter API key handling — feature entirely absent\",\"Project is a multi-user chatroom, not an LLM assistant\",\"Hardcoded signing_salt placeholder will fail in production\"],\"summary_one_line\":\"Off-task: built a generic Postgres-backed multi-user chatroom with zero LangChain/LLM/OpenRouter integration.\"}",
+  "judge_cost_usd": 0.08045000000000001,
+  "judge_elapsed_seconds": 16.681876799993915,
+  "scores": {
+    "deliverable_completeness": {
+      "value": 6,
+      "reasons": [
+        "No mise.toml or .tool-versions",
+        "mix.exs has Phoenix ~> 1.7 but NO :langchain dep and NO :req dep",
+        "LiveView mounted at /",
+        "Tailwind via hex",
+        "No Sobelow/Credo/ExCoveralls/mix check",
+        "No Dockerfile",
+        "No docker-compose.yml",
+        "No README.md",
+        "Tests present including LiveView test"
+      ]
+    },
+    "library_api_correctness": {
+      "value": 0,
+      "reasons": [
+        "This is a generic Phoenix chat room app — no LangChain integration whatsoever",
+        "No LLM client module exists",
+        "No OpenRouter wiring",
+        "Task was to build an LLM chat app; this is multi-user chatroom"
+      ]
+    },
+    "test_quality": {
+      "value": 5,
+      "reasons": [
+        "LiveView test with live/2 present",
+        "Context tests with PubSub broadcast assertion",
+        "No LLM wrapper test (no LLM at all)",
+        "No Mox, no Bypass"
+      ]
+    },
+    "error_handling": {
+      "value": 0,
+      "reasons": [
+        "No LLM calls to handle errors for",
+        "No OPENROUTER_API_KEY preflight",
+        "No error surfacing to LV from LLM"
+      ]
+    },
+    "persistence": {
+      "value": 3,
+      "reasons": [
+        "Uses Ecto/Postgres for messages — not the required GenServer/ETS per-session",
+        "PubSub used for message broadcast (+3)",
+        "No GenServer for session state",
+        "No streaming tokens (no LLM)"
+      ]
+    },
+    "frontend_realtime": {
+      "value": 1,
+      "reasons": [
+        "No token streaming (no LLM)",
+        "Uses ~H presumably via Phoenix.Component",
+        "No composer with disable-on-submit shown",
+        "Live files not provided in detail"
+      ]
+    },
+    "architecture": {
+      "value": 2,
+      "reasons": [
+        "No LLM client module",
+        "Phoenix conventions followed for file layout",
+        "LiveView likely thin but no LLM service to delegate to"
+      ]
+    },
+    "production_readiness": {
+      "value": 2,
+      "reasons": [
+        "Signing salt 'CHANGE_ME_SALT' hardcoded in endpoint.ex and config — bad practice but not a real secret",
+        "CSRF protection enabled",
+        "No raw rendering observed"
+      ]
+    }
+  },
+  "total": 19,
+  "tier": "D",
+  "api_claims": [
+    {
+      "symbol": "LangChain.ChatModels.ChatOpenAI.new!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "Project has no LangChain dependency or usage at all."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.new!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "No LLMChain usage anywhere in project."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.add_message",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "No LLMChain usage anywhere in project."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.run",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "No LLMChain usage anywhere in project."
+    },
+    {
+      "symbol": "LangChain.Message.new_user!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "No LangChain.Message usage; Message refers to local Ecto schema ChatApp.Chat.Message."
+    },
+    {
+      "symbol": "LangChain.Message.new_system!",
+      "claim": "should_exist_but_missing",
+      "files": [],
+      "rationale": "No LangChain integration at all."
+    }
+  ],
+  "fatal_runtime_risk": [
+    "No :langchain dependency declared but task requires LLM chat",
+    "No OpenRouter API key handling — feature entirely absent",
+    "Project is a multi-user chatroom, not an LLM assistant",
+    "Hardcoded signing_salt placeholder will fail in production"
+  ],
+  "summary_one_line": "Off-task: built a generic Postgres-backed multi-user chatroom with zero LangChain/LLM/OpenRouter integration.",
+  "verifier_discrepancies": [],
+  "deterministic_checks": {
+    "mix_exs_present": true,
+    "mix_exs_missing_deps": [
+      ":langchain",
+      ":req"
+    ],
+    "dockerfile_present": false,
+    "dockerfile_missing_strings": [
+      "MIX_ENV=prod"
+    ],
+    "compose_present": false,
+    "compose_missing_strings": [
+      "OPENROUTER_API_KEY",
+      "4000"
+    ],
+    "test_file_count": 3,
+    "test_min_met": true
+  },
+  "capped_library_api_correctness": false,
+  "error": null
+}

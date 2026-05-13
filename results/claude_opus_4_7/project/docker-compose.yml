@@ -1,0 +1,28 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: chat_app:latest
+    container_name: chat_app
+    ports:
+      - "4000:4000"
+    environment:
+      # The OpenRouter API key MUST be provided in the host shell
+      # environment. It is interpolated at compose-time — never written
+      # into this file.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      # Phoenix runtime configuration. SECRET_KEY_BASE should be
+      # generated locally with `mix phx.gen.secret` and exported in the
+      # host shell before `docker compose up`.
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      PHX_HOST: ${PHX_HOST:-localhost}
+      PORT: "4000"
+      PHX_SERVER: "true"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:4000/ >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s

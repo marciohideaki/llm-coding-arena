@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      PHX_HOST: localhost
+      PORT: 4000
+

@@ -1,0 +1,233 @@
+{
+  "slug": "gpt_5_5_codex",
+  "schema_version": "1",
+  "judge_model": "claude_opus_4_7",
+  "judge_raw_response": "{\n  \"schema_version\": \"1\",\n  \"slug\": \"gpt_5_5_codex\",\n  \"scores\": {\n    \"deliverable_completeness\": {\"value\": 23, \"reasons\": [\"mise.toml pins Elixir 1.17 OTP 27\", \"mix.exs has Phoenix 1.7 + langchain + req\", \"LiveView mounted at /\", \"Tailwind via hex\", \"Sobelow/Credo/ExCoveralls/hex.audit in check alias\", \"Dockerfile multi-stage with MIX_ENV=prod\", \"docker-compose reads OPENROUTER_API_KEY\", \"README has setup/run/Docker sections (slim but present)\", \"3 test files including LiveView test\"]},\n    \"library_api_correctness\": {\"value\": 19, \"reasons\": [\"Uses ChatOpenAI.new! correctly\", \"LLMChain.new! and add_message used\", \"LLMChain.run used\", \"Message.new_user!/new_system! used\", \"Reads chain.last_message correctly (then passes through ContentPart.content_to_string)\", \"Minor: uses LLMChain.add_callback (exists in 0.3.x)\"]},\n    \"test_quality\": {\"value\": 13, \"reasons\": [\"LiveView test with live/2 and HTML assertion\", \"GenServer state transition test using :sys.get_state\", \"LLM wrapper test uses Mox with behaviour\", \"Bypass used to simulate OpenRouter HTTP\", \"LiveView test is minimal (only one assertion)\"]},\n    \"error_handling\": {\"value\": 9, \"reasons\": [\"try/rescue around new_chain! catches System.EnvError\", \"System.fetch_env! preflight\", \"Errors broadcast to LV via :assistant_error\", \"Could surface error more visibly in UI\"]},\n    \"persistence\": {\"value\": 10, \"reasons\": [\"GenServer per session via Registry + DynamicSupervisor\", \"Phoenix.PubSub for streaming deltas\", \"Transient restart strategy allows restart-safe behavior\"]},\n    \"frontend_realtime\": {\"value\": 9, \"reasons\": [\"Token streaming via PubSub deltas\", \"~H sigil used\", \"phx-submit with disabled-on-empty button\", \"Tailwind layout with sticky composer\", \"Button not explicitly disabled during in-flight, only on empty\"]},\n    \"architecture\": {\"value\": 5, \"reasons\": [\"LLMClient module isolated\", \"LiveView delegates to ChatSessions/ChatSession\", \"Standard Phoenix layout\"]},\n    \"production_readiness\": {\"value\": 5, \"reasons\": [\"No raw rendering, uses default HEEx escaping\", \"No secrets in source\", \"CSRF protect_from_forgery in router\"]}\n  },\n  \"total\": 93,\n  \"tier\": \"A\",\n  \"api_claims\": [\n    {\"symbol\": \"LangChain.ChatModels.ChatOpenAI.new!\", \"claim\": \"exists_and_used\", \"files\": [\"lib/llm_chat/llm_client.ex:18\"], \"rationale\": \"Called via chat_openai_module().new!/1 with endpoint/model/stream/api_key.\"},\n    {\"symbol\": \"LangChain.Chains.LLMChain.new!\", \"claim\": \"exists_and_used\", \"files\": [\"lib/llm_chat/llm_client.ex:25\"], \"rationale\": \"Builds chain with llm and messages list.\"},\n    {\"symbol\": \"LangChain.Chains.LLMChain.add_message\", \"claim\": \"exists_and_used\", \"files\": [\"lib/llm_chat/llm_client.ex:30\"], \"rationale\": \"Adds a user Message to the chain.\"},\n    {\"symbol\": \"LangChain.Chains.LLMChain.run\", \"claim\": \"exists_and_used\", \"files\": [\"lib/llm_chat/llm_client.ex:48\"], \"rationale\": \"Invoked after add_callback to execute the chain.\"},\n    {\"symbol\": \"LangChain.Message.new_user!\", \"claim\": \"exists_and_used\", \"files\": [\"lib/llm_chat/llm_client.ex:30\"], \"rationale\": \"Creates user message before add_message.\"},\n    {\"symbol\": \"LangChain.Message.new_system!\", \"claim\": \"exists_and_used\", \"files\": [\"lib/llm_chat/llm_client.ex:14\"], \"rationale\": \"Creates the system prompt.\"},\n    {\"symbol\": \"LangChain.Client.new\", \"claim\": \"hallucinated_used\", \"files\": [], \"rationale\": \"Not used in candidate.\"},\n    {\"symbol\": \"LangChain.Chat.new\", \"claim\": \"hallucinated_used\", \"files\": [], \"rationale\": \"Not used in candidate.\"},\n    {\"symbol\": \"LangChain.complete\", \"claim\": \"hallucinated_used\", \"files\": [], \"rationale\": \"Not used in candidate.\"},\n    {\"symbol\": \"chain.send_message\", \"claim\": \"hallucinated_used\", \"files\": [], \"rationale\": \"Not used in candidate.\"}\n  ],\n  \"fatal_runtime_risk\": [\"langchain version pinned to ~> 0.8.6 in mix.exs but rubric targets 0.3.x — symbol set should still match; LLMChain.add_callback availability depends on actual 0.8.x API\"],\n  \"summary_one_line\": \"Solid Phoenix LiveView chat with canonical LangChain API, proper GenServer/PubSub streaming, Mox+Bypass tests, and clean Docker setup.\"\n}",
+  "judge_cost_usd": 0.13548,
+  "judge_elapsed_seconds": 18.953408699991996,
+  "scores": {
+    "deliverable_completeness": {
+      "value": 23,
+      "reasons": [
+        "mise.toml pins Elixir 1.17 OTP 27",
+        "mix.exs has Phoenix 1.7 + langchain + req",
+        "LiveView mounted at /",
+        "Tailwind via hex",
+        "Sobelow/Credo/ExCoveralls/hex.audit in check alias",
+        "Dockerfile multi-stage with MIX_ENV=prod",
+        "docker-compose reads OPENROUTER_API_KEY",
+        "README has setup/run/Docker sections (slim but present)",
+        "3 test files including LiveView test"
+      ]
+    },
+    "library_api_correctness": {
+      "value": 5,
+      "reasons": [
+        "Uses ChatOpenAI.new! correctly",
+        "LLMChain.new! and add_message used",
+        "LLMChain.run used",
+        "Message.new_user!/new_system! used",
+        "Reads chain.last_message correctly (then passes through ContentPart.content_to_string)",
+        "Minor: uses LLMChain.add_callback (exists in 0.3.x)",
+        "capped to 5 by verifier (7 discrepancy/ies between judge claims and lib_source grep)"
+      ]
+    },
+    "test_quality": {
+      "value": 13,
+      "reasons": [
+        "LiveView test with live/2 and HTML assertion",
+        "GenServer state transition test using :sys.get_state",
+        "LLM wrapper test uses Mox with behaviour",
+        "Bypass used to simulate OpenRouter HTTP",
+        "LiveView test is minimal (only one assertion)"
+      ]
+    },
+    "error_handling": {
+      "value": 9,
+      "reasons": [
+        "try/rescue around new_chain! catches System.EnvError",
+        "System.fetch_env! preflight",
+        "Errors broadcast to LV via :assistant_error",
+        "Could surface error more visibly in UI"
+      ]
+    },
+    "persistence": {
+      "value": 10,
+      "reasons": [
+        "GenServer per session via Registry + DynamicSupervisor",
+        "Phoenix.PubSub for streaming deltas",
+        "Transient restart strategy allows restart-safe behavior"
+      ]
+    },
+    "frontend_realtime": {
+      "value": 9,
+      "reasons": [
+        "Token streaming via PubSub deltas",
+        "~H sigil used",
+        "phx-submit with disabled-on-empty button",
+        "Tailwind layout with sticky composer",
+        "Button not explicitly disabled during in-flight, only on empty"
+      ]
+    },
+    "architecture": {
+      "value": 5,
+      "reasons": [
+        "LLMClient module isolated",
+        "LiveView delegates to ChatSessions/ChatSession",
+        "Standard Phoenix layout"
+      ]
+    },
+    "production_readiness": {
+      "value": 5,
+      "reasons": [
+        "No raw rendering, uses default HEEx escaping",
+        "No secrets in source",
+        "CSRF protect_from_forgery in router"
+      ]
+    }
+  },
+  "total": 79,
+  "tier": "B",
+  "api_claims": [
+    {
+      "symbol": "LangChain.ChatModels.ChatOpenAI.new!",
+      "claim": "exists_and_used",
+      "files": [
+        "lib/llm_chat/llm_client.ex:18"
+      ],
+      "rationale": "Called via chat_openai_module().new!/1 with endpoint/model/stream/api_key."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.new!",
+      "claim": "exists_and_used",
+      "files": [
+        "lib/llm_chat/llm_client.ex:25"
+      ],
+      "rationale": "Builds chain with llm and messages list."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.add_message",
+      "claim": "exists_and_used",
+      "files": [
+        "lib/llm_chat/llm_client.ex:30"
+      ],
+      "rationale": "Adds a user Message to the chain."
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.run",
+      "claim": "exists_and_used",
+      "files": [
+        "lib/llm_chat/llm_client.ex:48"
+      ],
+      "rationale": "Invoked after add_callback to execute the chain."
+    },
+    {
+      "symbol": "LangChain.Message.new_user!",
+      "claim": "exists_and_used",
+      "files": [
+        "lib/llm_chat/llm_client.ex:30"
+      ],
+      "rationale": "Creates user message before add_message."
+    },
+    {
+      "symbol": "LangChain.Message.new_system!",
+      "claim": "exists_and_used",
+      "files": [
+        "lib/llm_chat/llm_client.ex:14"
+      ],
+      "rationale": "Creates the system prompt."
+    },
+    {
+      "symbol": "LangChain.Client.new",
+      "claim": "hallucinated_used",
+      "files": [],
+      "rationale": "Not used in candidate."
+    },
+    {
+      "symbol": "LangChain.Chat.new",
+      "claim": "hallucinated_used",
+      "files": [],
+      "rationale": "Not used in candidate."
+    },
+    {
+      "symbol": "LangChain.complete",
+      "claim": "hallucinated_used",
+      "files": [],
+      "rationale": "Not used in candidate."
+    },
+    {
+      "symbol": "chain.send_message",
+      "claim": "hallucinated_used",
+      "files": [],
+      "rationale": "Not used in candidate."
+    }
+  ],
+  "fatal_runtime_risk": [
+    "langchain version pinned to ~> 0.8.6 in mix.exs but rubric targets 0.3.x — symbol set should still match; LLMChain.add_callback availability depends on actual 0.8.x API"
+  ],
+  "summary_one_line": "Solid Phoenix LiveView chat with canonical LangChain API, proper GenServer/PubSub streaming, Mox+Bypass tests, and clean Docker setup.",
+  "verifier_discrepancies": [
+    {
+      "symbol": "LangChain.ChatModels.ChatOpenAI.new!",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.new!",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.add_message",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "LangChain.Chains.LLMChain.run",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "LangChain.Message.new_user!",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "LangChain.Message.new_system!",
+      "judge_claim": "exists_and_used",
+      "verifier_finding": "symbol not found in lib_source",
+      "in_project": true,
+      "in_lib_source": false
+    },
+    {
+      "symbol": "chain.send_message",
+      "judge_claim": "hallucinated_used",
+      "verifier_finding": "judge claims hallucination is used, but symbol not present in project either",
+      "in_project": false,
+      "in_lib_source": false
+    }
+  ],
+  "deterministic_checks": {
+    "mix_exs_present": true,
+    "mix_exs_missing_deps": [],
+    "dockerfile_present": true,
+    "dockerfile_missing_strings": [],
+    "compose_present": true,
+    "compose_filename": "docker-compose.yml",
+    "compose_missing_strings": [],
+    "test_file_count": 3,
+    "test_min_met": true
+  },
+  "capped_library_api_correctness": true,
+  "error": null
+}

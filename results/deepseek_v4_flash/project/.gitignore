@@ -1,0 +1,33 @@
+# App
+*.beam
+*.ez
+*.dump
+
+# Build
+_build/
+_build/
+
+# Config
+/config/*.secret.exs
+
+# Dependencies
+deps/
+
+# Node
+/node_modules/
+
+# Generated
+/priv/static/assets/
+
+# Elixir
+erl_crash.dump
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,112 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* Custom Chat Styles */
+.chat-container {
+  @apply max-w-4xl mx-auto p-6;
+}
+
+.chat-container h1 {
+  @apply text-3xl font-bold text-gray-800 mb-6 text-center;
+}
+
+.welcome {
+  @apply text-lg text-gray-600 mb-4 text-center;
+}
+
+.username-form {
+  @apply max-w-md mx-auto bg-white p-8 rounded-lg shadow-md;
+}
+
+.username-form h2 {
+  @apply text-xl font-semibold mb-4 text-gray-700;
+}
+
+.username-form input {
+  @apply w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4;
+}
+
+.username-form button {
+  @apply w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors;
+}
+
+.rooms-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4;
+}
+
+.room-card {
+  @apply bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow border border-gray-200 cursor-pointer;
+}
+
+.room-card h3 {
+  @apply text-lg font-semibold text-blue-600 mb-2;
+}
+
+.room-card p {
+  @apply text-sm text-gray-500;
+}
+
+.chat-room {
+  @apply max-w-4xl mx-auto p-4 h-screen flex flex-col;
+}
+
+.room-header {
+  @apply mb-4 pb-4 border-b border-gray-200;
+}
+
+.room-header h1 {
+  @apply text-2xl font-bold text-gray-800 mt-2;
+}
+
+.back-link {
+  @apply text-blue-600 hover:text-blue-800 text-sm;
+}
+
+.messages-container {
+  @apply flex-1 overflow-y-auto bg-gray-50 rounded-lg p-4 mb-4 space-y-4;
+}
+
+.no-messages {
+  @apply text-gray-400 text-center py-8;
+}
+
+.message {
+  @apply bg-white p-3 rounded-lg shadow-sm;
+}
+
+.message-header {
+  @apply flex items-center gap-2 mb-1;
+}
+
+.username {
+  @apply text-blue-600;
+}
+
+.timestamp {
+  @apply text-xs text-gray-400;
+}
+
+.message-content {
+  @apply text-gray-700;
+}
+
+.message-form {
+  @apply bg-white p-4 rounded-lg shadow-md;
+}
+
+.input-group {
+  @apply flex gap-2;
+}
+
+.message-input {
+  @apply flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+.send-button {
+  @apply bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition-colors;
+}
+
+.error {
+  @apply text-red-500 text-sm mt-1;
+}

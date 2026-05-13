@@ -1,0 +1,15 @@
+<header class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+    <a href={~p"/"} class="text-xl font-bold text-indigo-600">
+      Chat App
+    </a>
+    <nav class="flex gap-4 text-sm text-gray-600">
+      <a href={~p"/rooms"} class="hover:text-indigo-600 transition-colors">Rooms</a>
+    </nav>
+  </div>
+</header>
+
+<main role="main" class="pb-8">
+  <.flash_group flash={@flash} />
+  <%= @inner_content %>
+</main>

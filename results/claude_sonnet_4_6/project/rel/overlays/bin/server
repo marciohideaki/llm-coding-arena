@@ -1,0 +1,7 @@
+#!/bin/sh
+# The command that will be executed by the default CMD
+# in the Dockerfile.
+#
+# See https://hexdocs.pm/mix/Mix.Tasks.Release.html for more information.
+
+exec /app/bin/chat_app start

@@ -1,0 +1,13 @@
+{
+  "repository": {
+    "url": "https://github.com/hexpm/heroicons"
+  },
+  "version": "0.5.0",
+  "name": "heroicons",
+  "description": null,
+  "origin": {
+    "type": "published",
+    "version": "0.5.0",
+    "url": "https://hex.pm/heroicons"
+  }
+}

@@ -1,0 +1,24 @@
+PS C:\git\ai\llm-coding-arena> .\run.bat claude_sonnet_4_6
+[run.bat] Python: C:\Users\marciohm.consult\AppData\Local\Python\bin\python.exe
+[run.bat] Looking up model: claude_sonnet_4_6
+[run.bat] Config: config\models.json
+[run.bat] Runner: opencode
+[run.bat] Provider: openrouter
+[fetch_lib_source] C:\git\ai\llm-coding-arena\lib_source\langchain-0.3.3 already populated, skipping.
+
+========================================
+  BENCHMARK: claude_sonnet_4_6
+========================================
+[run] claude_sonnet_4_6 (opencode, openrouter/anthropic/claude-sonnet-4.6)
+  status=completed elapsed=1096.7s cost=$4.8981 files=43
+[report] wrote C:\git\ai\llm-coding-arena\docs\report.md
+
+========================================
+  AUDIT: claude_sonnet_4_6
+========================================
+[audit] claude_sonnet_4_6 (judge=claude_opus_4_7)
+  tier=A total=83 cost=$0.1636 cumulative=$0.16 discrepancies=10
+[report] wrote C:\git\ai\llm-coding-arena\docs\quality_report.md
+
+[run.bat] Done. Results in results\claude_sonnet_4_6\
+PS C:\git\ai\llm-coding-arena>

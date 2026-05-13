@@ -1,0 +1,69 @@
+{
+  "slug": "claude_sonnet_4_6",
+  "label": "Claude Sonnet 4.6",
+  "runner_type": "opencode",
+  "status": "completed",
+  "elapsed_seconds": 1096.701221299998,
+  "started_at": "2026-05-13T02:19:24.182704+00:00",
+  "ended_at": "2026-05-13T02:37:40.910090+00:00",
+  "exit_code": null,
+  "prompt_sha256": "032a8f6ba047dbdef0bc8149569f4f2450de352c46e65a67b0ab996a59ae60f7",
+  "followup_prompt_sha256": "7c90cde1dd615d578893dba79237ecb67f9161fd0aaa6b7e5248b7f2442e211b",
+  "phases": [
+    {
+      "name": "phase1",
+      "status": "completed",
+      "elapsed_seconds": 1092.5287014999922,
+      "started_at": "2026-05-13T02:19:24.186766+00:00",
+      "ended_at": "2026-05-13T02:37:36.737597+00:00",
+      "exit_code": 0,
+      "stalled": false,
+      "stall_reason": "",
+      "file_count_after": 43
+    },
+    {
+      "name": "phase2",
+      "status": "completed",
+      "elapsed_seconds": 4.1188346999988426,
+      "started_at": "2026-05-13T02:37:36.784846+00:00",
+      "ended_at": "2026-05-13T02:37:40.903746+00:00",
+      "exit_code": 0,
+      "stalled": false,
+      "stall_reason": "",
+      "file_count_after": 43
+    }
+  ],
+  "model_usage": {
+    "unknown": {
+      "inputTokens": 141,
+      "outputTokens": 56209,
+      "cacheReadInputTokens": 10416020,
+      "cacheCreationInputTokens": 247939,
+      "costUSD": 4.898135249999999
+    }
+  },
+  "total_cost_usd": 4.898135,
+  "usage_total": {
+    "input_tokens": 141,
+    "output_tokens": 56209,
+    "cache_read_input_tokens": 10416020,
+    "cache_creation_input_tokens": 247939
+  },
+  "tool_use_counts": {
+    "todowrite": 6,
+    "read": 53,
+    "bash": 27,
+    "write": 67,
+    "edit": 1
+  },
+  "num_turns": 139,
+  "paths": {
+    "project_dir": "C:\\git\\ai\\llm-coding-arena\\results\\claude_sonnet_4_6\\project",
+    "phase1_stdout": "C:\\git\\ai\\llm-coding-arena\\results\\claude_sonnet_4_6\\phase1-stdout.ndjson",
+    "phase1_stderr": "C:\\git\\ai\\llm-coding-arena\\results\\claude_sonnet_4_6\\phase1-stderr.log",
+    "phase2_stdout": "C:\\git\\ai\\llm-coding-arena\\results\\claude_sonnet_4_6\\phase2-stdout.ndjson",
+    "phase2_stderr": "C:\\git\\ai\\llm-coding-arena\\results\\claude_sonnet_4_6\\phase2-stderr.log"
+  },
+  "stalled": false,
+  "timed_out": false
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/.."
+
+export PHX_SERVER=true
+exec ./bin/llm_chat start
+

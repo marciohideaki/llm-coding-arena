@@ -1,0 +1,5 @@
+[elixir]
+version = "1.17.3"
+
+[erlang]
+version = "27.1.2"

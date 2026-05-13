@@ -1,0 +1,24 @@
+PS C:\git\ai\llm-coding-arena> .\run.bat claude_opus_4_7
+[run.bat] Python: C:\Users\marciohm.consult\AppData\Local\Python\bin\python.exe
+[run.bat] Looking up model: claude_opus_4_7
+[run.bat] Config: config\models.json
+[run.bat] Runner: opencode
+[run.bat] Provider: openrouter
+[fetch_lib_source] C:\git\ai\llm-coding-arena\lib_source\langchain-0.3.3 already populated, skipping.
+
+========================================
+  BENCHMARK: claude_opus_4_7
+========================================
+[run] claude_opus_4_7 (opencode, openrouter/anthropic/claude-opus-4.7)
+  status=completed elapsed=2488.3s cost=$0.0000 files=48
+[report] wrote C:\git\ai\llm-coding-arena\docs\report.md
+
+========================================
+  AUDIT: claude_opus_4_7
+========================================
+[audit] claude_opus_4_7 (judge=claude_opus_4_7)
+  error: judge returned invalid JSON: Expecting ',' delimiter: line 55 column 6 (char 2724)
+[report] wrote C:\git\ai\llm-coding-arena\docs\quality_report.md
+
+[run.bat] Done. Results in results\claude_opus_4_7\
+PS C:\git\ai\llm-coding-arena>

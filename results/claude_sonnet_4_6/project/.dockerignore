@@ -1,0 +1,11 @@
+.git
+.gitignore
+.github
+deps
+_build
+.elixir_ls
+*.beam
+*.plt
+doc
+cover
+*.log

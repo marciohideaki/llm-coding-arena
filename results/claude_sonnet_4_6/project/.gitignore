@@ -1,0 +1,11 @@
+.git/
+.elixir_ls/
+_build/
+cover/
+deps/
+doc/
+.fetch
+*.ez
+*.beam
+/config/*.secret.exs
+.env

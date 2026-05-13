@@ -1,0 +1,11 @@
+{
+  "skip_files": [
+    "test/",
+    "deps/"
+  ],
+  "minimum_coverage": 0,
+  "treat_no_relevant_lines_as_covered": true,
+  "output_dir": "cover/",
+  "template_path": null,
+  "html_filter_full_covered": false
+}

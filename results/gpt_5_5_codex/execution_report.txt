@@ -1,0 +1,24 @@
+PS C:\git\ai\llm-coding-arena> .\run.bat gpt_5_5_codex
+[run.bat] Python: C:\Users\marciohm.consult\AppData\Local\Python\bin\python.exe
+[run.bat] Looking up model: gpt_5_5_codex
+[run.bat] Config: config\models.json
+[run.bat] Runner: codex
+[run.bat] Provider: openai
+[fetch_lib_source] C:\git\ai\llm-coding-arena\lib_source\langchain-0.3.3 already populated, skipping.
+
+========================================
+  BENCHMARK: gpt_5_5_codex
+========================================
+[run] gpt_5_5_codex (codex, gpt-5.5)
+  status=timeout elapsed=5400.6s cost=$0.0000 files=45
+[report] wrote C:\git\ai\llm-coding-arena\docs\report.md
+
+========================================
+  AUDIT: gpt_5_5_codex
+========================================
+[audit] gpt_5_5_codex (judge=claude_opus_4_7)
+  tier=B total=79 cost=$0.1355 cumulative=$0.14 discrepancies=7
+[report] wrote C:\git\ai\llm-coding-arena\docs\quality_report.md
+
+[run.bat] Done. Results in results\gpt_5_5_codex\
+PS C:\git\ai\llm-coding-arena>

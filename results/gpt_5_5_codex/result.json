@@ -1,0 +1,44 @@
+{
+  "slug": "gpt_5_5_codex",
+  "label": "GPT 5.5 (Codex CLI, xhigh)",
+  "runner_type": "codex",
+  "status": "timeout",
+  "elapsed_seconds": 5400.621592700001,
+  "started_at": "2026-05-13T00:08:29.003747+00:00",
+  "ended_at": "2026-05-13T01:38:29.745518+00:00",
+  "exit_code": null,
+  "prompt_sha256": "032a8f6ba047dbdef0bc8149569f4f2450de352c46e65a67b0ab996a59ae60f7",
+  "followup_prompt_sha256": "",
+  "phases": [
+    {
+      "name": "phase1",
+      "status": "timeout",
+      "elapsed_seconds": 5400.605198199992,
+      "started_at": "2026-05-13T00:08:29.005530+00:00",
+      "ended_at": "2026-05-13T01:38:29.729775+00:00",
+      "exit_code": 1,
+      "stalled": true,
+      "stall_reason": "exceeded 5400s",
+      "file_count_after": 45
+    }
+  ],
+  "model_usage": {},
+  "total_cost_usd": 14.16,
+  "usage_total": {
+    "input_tokens": 17446032,
+    "output_tokens": 127879,
+    "cache_read_input_tokens": 15941888,
+    "cache_creation_input_tokens": 0
+  },
+  "tool_use_counts": {},
+  "num_turns": 0,
+  "paths": {
+    "project_dir": "C:\\git\\ai\\llm-coding-arena\\results\\gpt_5_5_codex\\project",
+    "phase1_stdout": "C:\\git\\ai\\llm-coding-arena\\results\\gpt_5_5_codex\\phase1-stdout.ndjson",
+    "phase1_stderr": "C:\\git\\ai\\llm-coding-arena\\results\\gpt_5_5_codex\\phase1-stderr.log",
+    "phase2_stdout": "C:\\git\\ai\\llm-coding-arena\\results\\gpt_5_5_codex\\phase2-stdout.ndjson",
+    "phase2_stderr": "C:\\git\\ai\\llm-coding-arena\\results\\gpt_5_5_codex\\phase2-stderr.log"
+  },
+  "stalled": false,
+  "timed_out": true
+}

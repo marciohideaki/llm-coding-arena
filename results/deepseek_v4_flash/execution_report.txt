@@ -1,0 +1,24 @@
+PS C:\git\ai\llm-coding-arena> .\run.bat deepseek_v4_flash
+[run.bat] Python: C:\Users\marciohm.consult\AppData\Local\Python\bin\python.exe
+[run.bat] Looking up model: deepseek_v4_flash
+[run.bat] Config: config\models.json
+[run.bat] Runner: opencode
+[run.bat] Provider: openrouter
+[fetch_lib_source] C:\git\ai\llm-coding-arena\lib_source\langchain-0.3.3 already populated, skipping.
+
+========================================
+  BENCHMARK: deepseek_v4_flash
+========================================
+[run] deepseek_v4_flash (opencode, openrouter/deepseek/deepseek-v4-flash)
+  status=completed elapsed=342.4s cost=$0.0000 files=41
+[report] wrote C:\git\ai\llm-coding-arena\docs\report.md
+
+========================================
+  AUDIT: deepseek_v4_flash
+========================================
+[audit] deepseek_v4_flash (judge=claude_opus_4_7)
+  tier=D total=19 cost=$0.0805 cumulative=$0.08 discrepancies=0
+[report] wrote C:\git\ai\llm-coding-arena\docs\quality_report.md
+
+[run.bat] Done. Results in results\deepseek_v4_flash\
+PS C:\git\ai\llm-coding-arena>

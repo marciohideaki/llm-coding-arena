@@ -1,0 +1,68 @@
+{
+  "slug": "gemini_3_1_pro",
+  "label": "Gemini 3.1 Pro",
+  "runner_type": "opencode",
+  "status": "timeout",
+  "elapsed_seconds": 6862.450296299998,
+  "started_at": "2026-05-12T19:52:20.447781+00:00",
+  "ended_at": "2026-05-12T21:46:43.080323+00:00",
+  "exit_code": null,
+  "prompt_sha256": "032a8f6ba047dbdef0bc8149569f4f2450de352c46e65a67b0ab996a59ae60f7",
+  "followup_prompt_sha256": "7c90cde1dd615d578893dba79237ecb67f9161fd0aaa6b7e5248b7f2442e211b",
+  "phases": [
+    {
+      "name": "phase1",
+      "status": "completed",
+      "elapsed_seconds": 1346.1822195999994,
+      "started_at": "2026-05-12T19:52:20.450520+00:00",
+      "ended_at": "2026-05-12T20:14:46.671443+00:00",
+      "exit_code": 0,
+      "stalled": false,
+      "stall_reason": "",
+      "file_count_after": 807
+    },
+    {
+      "name": "phase2",
+      "status": "timeout",
+      "elapsed_seconds": 5515.764814299997,
+      "started_at": "2026-05-12T20:14:46.823698+00:00",
+      "ended_at": "2026-05-12T21:46:42.729945+00:00",
+      "exit_code": 1,
+      "stalled": true,
+      "stall_reason": "exceeded 5400s",
+      "file_count_after": 811
+    }
+  ],
+  "model_usage": {
+    "unknown": {
+      "inputTokens": 314261,
+      "outputTokens": 19148,
+      "cacheReadInputTokens": 1880214,
+      "cacheCreationInputTokens": 0,
+      "costUSD": 0.9274299999999996
+    }
+  },
+  "total_cost_usd": 0.92743,
+  "usage_total": {
+    "input_tokens": 248976,
+    "output_tokens": 18386,
+    "cache_read_input_tokens": 1641651,
+    "cache_creation_input_tokens": 0
+  },
+  "tool_use_counts": {
+    "bash": 53,
+    "write": 23,
+    "edit": 11,
+    "read": 1
+  },
+  "num_turns": 89,
+  "paths": {
+    "project_dir": "C:\\git\\ai\\llm-coding-arena\\results\\gemini_3_1_pro\\project",
+    "phase1_stdout": "C:\\git\\ai\\llm-coding-arena\\results\\gemini_3_1_pro\\phase1-stdout.ndjson",
+    "phase1_stderr": "C:\\git\\ai\\llm-coding-arena\\results\\gemini_3_1_pro\\phase1-stderr.log",
+    "phase2_stdout": "C:\\git\\ai\\llm-coding-arena\\results\\gemini_3_1_pro\\phase2-stdout.ndjson",
+    "phase2_stderr": "C:\\git\\ai\\llm-coding-arena\\results\\gemini_3_1_pro\\phase2-stderr.log"
+  },
+  "stalled": false,
+  "timed_out": true
+}

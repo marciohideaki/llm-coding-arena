@@ -1,0 +1,12 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* Custom styles */
+html, body {
+  height: 100%;
+}
+
+#messages {
+  scroll-behavior: smooth;
+}

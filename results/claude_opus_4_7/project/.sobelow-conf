@@ -1,0 +1,20 @@
+%{
+  verbose: false,
+  private: false,
+  skip: false,
+  router: "lib/chat_app_web/router.ex",
+  exit: "low",
+  format: "txt",
+  out: "",
+  threshold: "low",
+  ignore: [],
+  ignore_files: [],
+  details: false,
+  strict: false,
+  mark_skip_all: false,
+  compact: false,
+  all_details: [],
+  save: nil,
+  diff: nil,
+  version: "0.13.0"
+}

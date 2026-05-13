@@ -1,0 +1,17 @@
+_build
+deps
+.elixir_ls
+.fetch
+cover
+doc
+.git
+.gitignore
+.env
+.env.*
+.dockerignore
+Dockerfile
+docker-compose.yml
+priv/static/assets
+priv/static/cache_manifest.json
+test
+README.md
