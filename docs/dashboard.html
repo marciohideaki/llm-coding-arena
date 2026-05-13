@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Coding Arena - Dashboard de Benchmark</title>
+<style>
+/* ── Reset & Base ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0f1117;
+  color: #e0e0e8;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: #6cb4ee; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Variables ────────────────────────────────────────────────── */
+:root {
+  --tier-a: #ffd700;
+  --tier-b: #b0b8c8;
+  --tier-c: #cd7f32;
+  --tier-d: #6b4c4c;
+  --bg-card: #1a1d27;
+  --bg-surface: #13151d;
+  --bg-hover: #222536;
+  --border: #2a2d3a;
+  --accent: #6c8cff;
+  --accent-dim: #3d4f8a;
+  --text-primary: #e0e0e8;
+  --text-secondary: #8890a4;
+  --text-muted: #5c6478;
+  --success: #4caf50;
+  --warning: #ff9800;
+  --danger: #ef5350;
+  --max-width: 1400px;
+}
+
+/* ── Layout ───────────────────────────────────────────────────── */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+section {
+  margin-bottom: 48px;
+}
+h2.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent-dim);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2.section-title .icon {
+  font-size: 1.3rem;
+  opacity: 0.7;
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+.header {
+  background: linear-gradient(135deg, #141722 0%, #1b1f30 50%, #141722 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0 32px;
+  text-align: center;
+}
+.header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #6c8cff, #a06cff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.header .subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  max-width: 700px;
+  margin: 0 auto 12px;
+}
+.header .date-badge {
+  display: inline-block;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 16px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ── Tier badge ───────────────────────────────────────────────── */
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.tier-A { background: rgba(255,215,0,0.18); color: var(--tier-a); border: 1px solid rgba(255,215,0,0.35); }
+.tier-B { background: rgba(176,184,200,0.14); color: var(--tier-b); border: 1px solid rgba(176,184,200,0.3); }
+.tier-C { background: rgba(205,127,50,0.14); color: var(--tier-c); border: 1px solid rgba(205,127,50,0.3); }
+.tier-D { background: rgba(107,76,76,0.2); color: #a07070; border: 1px solid rgba(107,76,76,0.4); }
+
+/* ── Status icon ──────────────────────────────────────────────── */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.status-completed { color: var(--success); }
+.status-timeout { color: var(--warning); }
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.status-completed .status-dot { background: var(--success); }
+.status-timeout .status-dot { background: var(--warning); }
+
+/* ── Ranking cards ────────────────────────────────────────────── */
+.ranking-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.rank-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 16px;
+  position: relative;
+  transition: transform 0.15s, box-shadow 0.15s;
+  overflow: hidden;
+}
+.rank-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.rank-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.rank-card.tier-a-card::before { background: var(--tier-a); }
+.rank-card.tier-b-card::before { background: var(--tier-b); }
+.rank-card.tier-d-card::before { background: var(--tier-d); }
+.rank-number {
+  position: absolute;
+  top: 10px; right: 14px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: rgba(255,255,255,0.06);
+  line-height: 1;
+}
+.rank-card .model-name {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 4px 0 10px;
+  color: var(--text-primary);
+}
+.rank-card .metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  font-size: 0.8rem;
+}
+.rank-card .metrics .label { color: var(--text-muted); }
+.rank-card .metrics .value { color: var(--text-secondary); font-weight: 600; }
+.rank-card .score-big {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 6px 0;
+}
+.rank-card.tier-a-card .score-big { color: var(--tier-a); }
+.rank-card.tier-b-card .score-big { color: var(--tier-b); }
+.rank-card.tier-d-card .score-big { color: #a07070; }
+
+/* ── Radar chart ──────────────────────────────────────────────── */
+.radar-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+}
+.radar-svg-wrap {
+  flex: 1 1 520px;
+  min-width: 320px;
+  display: flex;
+  justify-content: center;
+}
+.radar-svg-wrap svg { max-width: 100%; height: auto; }
+.radar-legend {
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s;
+}
+.legend-item.dim { opacity: 0.25; }
+.legend-swatch {
+  width: 14px; height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ── Sortable table ───────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+table.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+table.bench-table th, table.bench-table td {
+  padding: 12px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+table.bench-table th {
+  background: #161924;
+  color: var(--text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+table.bench-table th:hover { color: var(--accent); }
+table.bench-table th .sort-arrow {
+  margin-left: 4px;
+  font-size: 0.7rem;
+  opacity: 0.4;
+}
+table.bench-table th.sorted-asc .sort-arrow,
+table.bench-table th.sorted-desc .sort-arrow { opacity: 1; color: var(--accent); }
+table.bench-table tr:last-child td { border-bottom: none; }
+table.bench-table tr:hover td { background: var(--bg-hover); }
+table.bench-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── Scatter plot ─────────────────────────────────────────────── */
+.scatter-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+}
+.scatter-container svg { max-width: 100%; height: auto; }
+
+/* ── Flow diagram ─────────────────────────────────────────────── */
+.flow-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 24px;
+  overflow-x: auto;
+}
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 18px;
+}
+.flow-row:last-child { margin-bottom: 0; }
+.flow-node {
+  background: #1e2233;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  text-align: center;
+  max-width: 210px;
+  line-height: 1.35;
+}
+.flow-node.accent {
+  border-color: var(--accent-dim);
+  background: #1a2040;
+}
+.flow-node.highlight {
+  border-color: rgba(255,215,0,0.3);
+  background: #1f1d14;
+}
+.flow-node small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  margin-top: 2px;
+}
+.flow-arrow {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+.flow-divider {
+  width: 100%;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  padding: 4px 0;
+  position: relative;
+}
+.flow-divider::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 16px;
+  margin: 0 auto;
+  border-left: 2px dashed var(--text-muted);
+  opacity: 0.5;
+}
+
+/* ── Detail panels ────────────────────────────────────────────── */
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 16px;
+}
+.detail-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+.detail-header:hover { background: var(--bg-hover); }
+.detail-header .left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.detail-header .model-label { font-weight: 700; font-size: 1rem; }
+.detail-header .toggle-icon {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+.detail-panel.open .toggle-icon { transform: rotate(180deg); }
+.detail-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.detail-panel.open .detail-body { max-height: 1200px; }
+.detail-content {
+  padding: 0 18px 18px;
+}
+.bar-chart-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+.bar-label {
+  width: 140px;
+  text-align: right;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.bar-track {
+  flex: 1;
+  height: 18px;
+  background: #12141c;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.bar-value {
+  width: 50px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: left;
+  flex-shrink: 0;
+}
+.pros-cons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+.pros-cons h4 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.pros-cons .pro-label { color: var(--success); }
+.pros-cons .con-label { color: var(--danger); }
+.pros-cons ul {
+  list-style: none;
+  padding: 0;
+}
+.pros-cons li {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding: 3px 0;
+  padding-left: 14px;
+  position: relative;
+}
+.pros-cons li::before {
+  position: absolute;
+  left: 0;
+  font-weight: bold;
+}
+.pros-cons .pros li::before { content: '+'; color: var(--success); }
+.pros-cons .cons li::before { content: '-'; color: var(--danger); }
+.key-metrics {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.key-metrics .km { color: var(--text-muted); }
+.key-metrics .km strong { color: var(--text-secondary); }
+
+/* ── Methodology ──────────────────────────────────────────────── */
+.methodology-content {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  column-count: 2;
+  column-gap: 40px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.methodology-content h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 18px 0 6px;
+  break-after: avoid;
+}
+.methodology-content h3:first-child { margin-top: 0; }
+.methodology-content p { margin-bottom: 10px; }
+.methodology-content ul {
+  margin: 6px 0 10px 18px;
+}
+.methodology-content li { margin-bottom: 4px; }
+.methodology-content .weight-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  break-inside: avoid;
+}
+.methodology-content .weight-table th,
+.methodology-content .weight-table td {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+.methodology-content .weight-table th {
+  background: #161924;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ── Footer ───────────────────────────────────────────────────── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-top: 32px;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .methodology-content { column-count: 1; }
+  .details-grid { grid-template-columns: 1fr; }
+  .pros-cons { grid-template-columns: 1fr; }
+  .ranking-row { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+}
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.5rem; }
+  .container { padding: 0 12px; }
+  .rank-card { padding: 14px 12px; }
+  .radar-legend { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================== -->
+<!--  HEADER                                                            -->
+<!-- ================================================================== -->
+<header class="header">
+  <div class="container">
+    <h1>LLM Coding Arena</h1>
+    <p class="subtitle">
+      Dashboard interativo de benchmark: modelos LLM autônomos avaliados contra um brief fixo de
+      Elixir + Phoenix LiveView + LangChain.ex, com auditoria automatizada por juiz LLM e verificador determinístico.
+    </p>
+    <span class="date-badge">Rodada 1 &mdash; 12 de maio de 2026</span>
+  </div>
+</header>
+
+<main class="container" style="padding-top: 40px;">
+
+<!-- ================================================================== -->
+<!--  1. RANKING CARDS                                                  -->
+<!-- ================================================================== -->
+<section>
+  <h2 class="section-title"><span class="icon">&#9733;</span> Ranking Geral</h2>
+  <div class="ranking-row" id="ranking-row"></div>
+</section>
+
+<!-- ================================================================== -->
+<!--  2. RADAR CHART                                                    -->
+<!-- ================================================================== -->
+<section>
+  <h2 class="section-title"><span class="icon">&#9678;</span> Radar de Habilidades (8 dimensões)</h2>
+  <div class="radar-container">
+    <div class="radar-svg-wrap" id="radar-wrap"></div>
+    <div class="radar-legend" id="radar-legend"></div>
+  </div>
+</section>
+
+<!-- ================================================================== -->
+<!--  3. COMPARISON TABLE                                               -->
+<!-- ================================================================== -->
+<section>
+  <h2 class="section-title"><span class="icon">&#9776;</span> Tabela Comparativa</h2>
+  <div class="table-wrap">
+    <table class="bench-table" id="bench-table">
+      <thead><tr id="table-head"></tr></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================================== -->
+<!--  4. SCATTER PLOT: CUSTO vs QUALIDADE                               -->
+<!-- ================================================================== -->
+<section>
+  <h2 class="section-title"><span class="icon">&#9679;</span> Custo vs. Qualidade</h2>
+  <div class="scatter-container" id="scatter-wrap"></div>
+</section>
+
+<!-- ================================================================== -->
+<!--  5. EXECUTION FLOW                                                 -->
+<!-- ================================================================== -->
+<section>
+  <h2 class="section-title"><span class="icon">&#8674;</span> Fluxo de Execução</h2>
+  <div class="flow-container">
+    <div class="flow-row">
+      <div class="flow-node highlight">
+        <strong>benchmark_prompt.txt</strong>
+        <small>Brief fixo (Elixir + Phoenix + LangChain.ex)</small>
+      </div>
+      <span class="flow-arrow">&#8594;</span>
+      <div class="flow-node accent">
+        <strong>run_benchmark.py</strong>
+        <small>CLI: orquestra sessão autônoma</small>
+      </div>
+      <span class="flow-arrow">&#8594;</span>
+      <div class="flow-node">
+        <strong>opencode / codex / claude</strong>
+        <small>Runner LLM (Fase 1 + Fase 2)</small>
+      </div>
+      <span class="flow-arrow">&#8594;</span>
+      <div class="flow-node">
+        <strong>results/&lt;slug&gt;/project/</strong>
+        <small>+ phase1-stdout.ndjson, result.json</small>
+      </div>
+    </div>
+    <div class="flow-divider"></div>
+    <div class="flow-row">
+      <div class="flow-node">
+        <strong>results/&lt;slug&gt;/project/</strong>
+        <small>Código gerado pelo modelo</small>
+      </div>
+      <span class="flow-arrow">&#8594;</span>
+      <div class="flow-node accent">
+        <strong>run_audit.py</strong>
+        <small>Avaliação automatizada</small>
+      </div>
+      <span class="flow-arrow">&#8594;</span>
+      <div class="flow-node">
+        <strong>Juiz LLM</strong>
+        <small>Claude Opus 4.7 (scoring JSON)</small>
+      </div>
+      <span class="flow-arrow">&#8594;</span>
+      <div class="flow-node">
+        <strong>Verificador grep</strong>
+        <small>lib_source/langchain-0.3.x/</small>
+      </div>
+      <span class="flow-arrow">&#8594;</span>
+      <div class="flow-node highlight">
+        <strong>audit.json</strong>
+        <small>&#8594; quality_report.md</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== -->
+<!--  6. PER-MODEL DETAIL PANELS                                        -->
+<!-- ================================================================== -->
+<section>
+  <h2 class="section-title"><span class="icon">&#9881;</span> Detalhes por Modelo</h2>
+  <div class="details-grid" id="details-grid"></div>
+</section>
+
+<!-- ================================================================== -->
+<!--  7. METHODOLOGY                                                    -->
+<!-- ================================================================== -->
+<section>
+  <h2 class="section-title"><span class="icon">&#9997;</span> Metodologia</h2>
+  <div class="methodology-content">
+    <h3>O que é avaliado</h3>
+    <p>
+      Cada modelo LLM recebe o mesmo brief: construir, de forma autônoma, uma aplicação web
+      completa em <strong>Elixir + Phoenix LiveView 1.7+</strong> integrada com
+      <strong>LangChain.ex 0.3.x</strong>. O brief exige chat com streaming, persistência em
+      banco de dados, testes automatizados, Dockerfile multi-stage e docker-compose.
+    </p>
+
+    <h3>Execução em duas fases</h3>
+    <p>
+      <strong>Fase 1 (build):</strong> o modelo recebe o prompt e gera o projeto completo
+      de forma autônoma. <strong>Fase 2 (self-review):</strong> na mesma sessão, o modelo é
+      instruído a revisar seu próprio trabalho e corrigir problemas encontrados. Isso avalia
+      a capacidade de autocorreção.
+    </p>
+
+    <h3>Auditoria: juiz + verificador</h3>
+    <p>
+      A avaliação combina um <strong>juiz LLM</strong> (Claude Opus 4.7) que analisa o código
+      gerado e atribui scores em 8 dimensões, com um <strong>verificador determinístico</strong>
+      que faz grep contra o código-fonte vendored de LangChain.ex. Claims de API do juiz são
+      verificados: se o juiz afirma que o código usa <code>LangChain.Chains.LLMChain.run</code>,
+      o verificador confirma que (a) o símbolo existe no lib_source e (b) aparece no código gerado.
+      Discrepâncias causam <em>capping</em> na nota de <code>library_api_correctness</code>.
+    </p>
+
+    <h3>Dimensões da rubrica</h3>
+    <table class="weight-table">
+      <tr><th>Dimensão</th><th>Peso</th></tr>
+      <tr><td>Completude do entregável</td><td>25</td></tr>
+      <tr><td>Correção de API da biblioteca</td><td>20</td></tr>
+      <tr><td>Qualidade de testes</td><td>15</td></tr>
+      <tr><td>Tratamento de erros</td><td>10</td></tr>
+      <tr><td>Persistência (banco de dados)</td><td>10</td></tr>
+      <tr><td>Frontend / tempo real</td><td>10</td></tr>
+      <tr><td>Arquitetura</td><td>5</td></tr>
+      <tr><td>Prontidão para produção</td><td>5</td></tr>
+    </table>
+
+    <h3>Limitações conhecidas</h3>
+    <ul>
+      <li><strong>Capping do verificador:</strong> a nota de API é limitada a 5/20 quando há
+      discrepâncias, mesmo que o juiz atribua scores mais altos.</li>
+      <li><strong>Sem validação de runtime:</strong> esta rodada não executa
+      <code>mix phx.server</code> nem testa a aplicação em um browser.</li>
+      <li><strong>Confundimento de ambiente:</strong> modelos usam runners diferentes
+      (opencode vs. codex), o que afeta tempo e custo de formas não comparáveis diretamente.</li>
+      <li><strong>Amostra única:</strong> cada modelo foi executado apenas uma vez. Variância
+      intrínseca do LLM não é capturada.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- ================================================================== -->
+<!--  FOOTER                                                            -->
+<!-- ================================================================== -->
+<footer class="footer">
+  <div class="container">
+    LLM Coding Arena &mdash; Gerado em 12 de maio de 2026 &mdash;
+    Rodada 1: 6 modelos avaliados &mdash;
+    Juiz: Claude Opus 4.7 + verificador determinístico grep
+  </div>
+</footer>
+
+<!-- ================================================================== -->
+<!--  DATA + LOGIC                                                      -->
+<!-- ================================================================== -->
+<script>
+"use strict";
+/* ── Model data ─────────────────────────────────────────────── */
+var MODELS = [
+  {
+    name: "Claude Sonnet 4.6", slug: "claude_sonnet_4_6", tier: "A", score: 83,
+    cost: 4.90, time_min: 18.3, status: "completed", files: 43, turns: 139, runner: "opencode",
+    scores: { completeness: 25, api: 5, api_raw: 18, tests: 14, errors: 9, persistence: 10, realtime: 10, architecture: 5, production: 5 },
+    pros: [
+      "Melhor relação custo-benefício",
+      "Mais rápido do Tier A",
+      "Score idêntico ao Opus por 36% do custo"
+    ],
+    cons: [
+      "Fase 2 foi no-op (4s)",
+      "Não fez self-review",
+      "Mais discrepâncias do verificador (10)"
+    ]
+  },
+  {
+    name: "Claude Opus 4.7", slug: "claude_opus_4_7", tier: "A", score: 83,
+    cost: 13.58, time_min: 41.5, status: "completed", files: 48, turns: 206, runner: "opencode",
+    scores: { completeness: 25, api: 5, api_raw: 20, tests: 14, errors: 9, persistence: 10, realtime: 10, architecture: 5, production: 5 },
+    pros: [
+      "Autocorreção na Fase 2 (encontrou 4 bugs)",
+      "Revisão mais profunda (206 turnos)",
+    ],
+    cons: [
+      "Mais caro do Tier A (2.8x Sonnet)",
+      "Mais lento que Sonnet"
+    ]
+  },
+  {
+    name: "GPT 5.5 (Codex xhigh)", slug: "gpt_5_5_codex", tier: "B", score: 79,
+    cost: 14.16, time_min: 90, status: "timeout", files: 45, turns: 0, runner: "codex",
+    scores: { completeness: 23, api: 5, api_raw: 19, tests: 13, errors: 9, persistence: 10, realtime: 9, architecture: 5, production: 5 },
+    pros: [
+      "Qualidade de código quase Tier A",
+      "Testes HTTP com Bypass",
+      "Arquitetura sólida"
+    ],
+    cons: [
+      "Timeout em 90 min",
+      "30 min perdidos em detecção de ambiente",
+      "Custo mais alto para resultado incompleto"
+    ]
+  },
+  {
+    name: "Gemini 3.1 Pro", slug: "gemini_3_1_pro", tier: "D", score: 21,
+    cost: 0.93, time_min: 114.4, status: "timeout", files: 811, turns: 89, runner: "opencode",
+    scores: { completeness: 6, api: 5, api_raw: 12, tests: 0, errors: 3, persistence: 0, realtime: 3, architecture: 1, production: 3 },
+    pros: [
+      "Custo baixo"
+    ],
+    cons: [
+      "811 arquivos (looping)",
+      "Sem testes",
+      "Sem persistência nem streaming",
+      "Binários perdidos no projeto"
+    ]
+  },
+  {
+    name: "DeepSeek V4 Flash", slug: "deepseek_v4_flash", tier: "D", score: 19,
+    cost: 0.09, time_min: 5.7, status: "completed", files: 41, turns: 30, runner: "opencode",
+    scores: { completeness: 6, api: 0, api_raw: 0, tests: 5, errors: 0, persistence: 3, realtime: 1, architecture: 2, production: 2 },
+    pros: [
+      "Mais rápido e mais barato"
+    ],
+    cons: [
+      "Construiu chatroom, não app LLM",
+      "Zero uso de LangChain",
+      "Salt hardcoded"
+    ]
+  },
+  {
+    name: "Kimi K2.6", slug: "kimi_k2_6", tier: "D", score: 15,
+    cost: 0.13, time_min: 9.1, status: "completed", files: 39, turns: 17, runner: "opencode",
+    scores: { completeness: 6, api: 0, api_raw: 0, tests: 5, errors: 0, persistence: 0, realtime: 1, architecture: 1, production: 2 },
+    pros: [
+      "Rápido e barato"
+    ],
+    cons: [
+      "Construiu chatroom, não app LLM",
+      "Sem LangChain",
+      "Menor score geral"
+    ]
+  }
+];
+
+var RUBRIC_DIMS = [
+  { key: "completeness", label: "Completude", max: 25 },
+  { key: "api",          label: "API",        max: 20 },
+  { key: "tests",        label: "Testes",     max: 15 },
+  { key: "errors",       label: "Erros",      max: 10 },
+  { key: "persistence",  label: "Persistência", max: 10 },
+  { key: "realtime",     label: "Tempo real", max: 10 },
+  { key: "architecture", label: "Arquitetura", max: 5 },
+  { key: "production",   label: "Produção",   max: 5 }
+];
+
+var MODEL_COLORS = [
+  "#6c8cff", "#a06cff", "#50c878", "#ff7f50", "#ff6b81", "#40e0d0"
+];
+
+function tierColor(t) {
+  return t === "A" ? "var(--tier-a)" : t === "B" ? "var(--tier-b)" : t === "C" ? "var(--tier-c)" : "#a07070";
+}
+function tierClass(t) { return "tier-" + t; }
+function tierCardClass(t) { return "tier-" + t.toLowerCase() + "-card"; }
+
+/* ── 1. RANKING CARDS ─────────────────────────────────────────── */
+(function() {
+  var sorted = MODELS.slice().sort(function(a,b) { return b.score - a.score || a.cost - b.cost; });
+  var row = document.getElementById("ranking-row");
+  sorted.forEach(function(m, i) {
+    var c = document.createElement("div");
+    c.className = "rank-card " + tierCardClass(m.tier);
+    var statusCls = m.status === "completed" ? "status-completed" : "status-timeout";
+    var statusLabel = m.status === "completed" ? "Concluído" : "Timeout";
+    c.innerHTML =
+      '<span class="rank-number">#' + (i+1) + '</span>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<span class="tier-badge ' + tierClass(m.tier) + '">' + m.tier + '</span>' +
+        '<span class="status ' + statusCls + '"><span class="status-dot"></span>' + statusLabel + '</span>' +
+      '</div>' +
+      '<div class="model-name">' + m.name + '</div>' +
+      '<div class="score-big">' + m.score + '<span style="font-size:0.8rem;font-weight:400;color:var(--text-muted)"> /100</span></div>' +
+      '<div class="metrics">' +
+        '<span class="label">Custo</span><span class="value">$' + m.cost.toFixed(2) + '</span>' +
+        '<span class="label">Tempo</span><span class="value">' + m.time_min.toFixed(1) + ' min</span>' +
+        '<span class="label">Arquivos</span><span class="value">' + m.files + '</span>' +
+        '<span class="label">Turnos</span><span class="value">' + m.turns + '</span>' +
+      '</div>';
+    row.appendChild(c);
+  });
+})();
+
+/* ── 2. RADAR CHART (SVG) ────────────────────────────────────── */
+(function() {
+  var CX = 260, CY = 260, R = 210;
+  var N = RUBRIC_DIMS.length;
+  var svgNS = "http://www.w3.org/2000/svg";
+
+  function pol(angle, r) {
+    var a = angle - Math.PI / 2;
+    return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
+  }
+
+  var svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 520 520");
+  svg.setAttribute("width", "520");
+  svg.setAttribute("height", "520");
+
+  /* grid rings */
+  [0.2, 0.4, 0.6, 0.8, 1.0].forEach(function(frac) {
+    var pts = [];
+    for (var i = 0; i < N; i++) {
+      var p = pol(2 * Math.PI * i / N, R * frac);
+      pts.push(p.x.toFixed(1) + "," + p.y.toFixed(1));
+    }
+    var poly = document.createElementNS(svgNS, "polygon");
+    poly.setAttribute("points", pts.join(" "));
+    poly.setAttribute("fill", "none");
+    poly.setAttribute("stroke", "#2a2d3a");
+    poly.setAttribute("stroke-width", frac === 1 ? "1.2" : "0.6");
+    svg.appendChild(poly);
+  });
+
+  /* axis lines + labels */
+  for (var i = 0; i < N; i++) {
+    var angle = 2 * Math.PI * i / N;
+    var p = pol(angle, R);
+    var line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", CX); line.setAttribute("y1", CY);
+    line.setAttribute("x2", p.x); line.setAttribute("y2", p.y);
+    line.setAttribute("stroke", "#2a2d3a"); line.setAttribute("stroke-width", "0.6");
+    svg.appendChild(line);
+
+    var lp = pol(angle, R + 24);
+    var txt = document.createElementNS(svgNS, "text");
+    txt.setAttribute("x", lp.x); txt.setAttribute("y", lp.y);
+    txt.setAttribute("fill", "#8890a4");
+    txt.setAttribute("font-size", "11");
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("dominant-baseline", "middle");
+    txt.textContent = RUBRIC_DIMS[i].label;
+    svg.appendChild(txt);
+  }
+
+  /* model polygons */
+  var polys = [];
+  MODELS.forEach(function(m, mi) {
+    var pts = [];
+    for (var i = 0; i < N; i++) {
+      var dim = RUBRIC_DIMS[i];
+      var val = m.scores[dim.key] / dim.max;
+      var p = pol(2 * Math.PI * i / N, R * val);
+      pts.push(p.x.toFixed(1) + "," + p.y.toFixed(1));
+    }
+    var poly = document.createElementNS(svgNS, "polygon");
+    poly.setAttribute("points", pts.join(" "));
+    poly.setAttribute("fill", MODEL_COLORS[mi]);
+    poly.setAttribute("fill-opacity", "0.08");
+    poly.setAttribute("stroke", MODEL_COLORS[mi]);
+    poly.setAttribute("stroke-width", "1.8");
+    poly.setAttribute("stroke-opacity", "0.8");
+    poly.setAttribute("data-model", mi);
+    svg.appendChild(poly);
+    polys.push(poly);
+
+    /* dots */
+    for (var j = 0; j < N; j++) {
+      var dim2 = RUBRIC_DIMS[j];
+      var val2 = m.scores[dim2.key] / dim2.max;
+      var dp = pol(2 * Math.PI * j / N, R * val2);
+      var circ = document.createElementNS(svgNS, "circle");
+      circ.setAttribute("cx", dp.x); circ.setAttribute("cy", dp.y);
+      circ.setAttribute("r", "3");
+      circ.setAttribute("fill", MODEL_COLORS[mi]);
+      circ.setAttribute("data-model", mi);
+      svg.appendChild(circ);
+      polys.push(circ);
+    }
+  });
+
+  document.getElementById("radar-wrap").appendChild(svg);
+
+  /* legend */
+  var leg = document.getElementById("radar-legend");
+  var visibility = MODELS.map(function() { return true; });
+
+  MODELS.forEach(function(m, mi) {
+    var item = document.createElement("div");
+    item.className = "legend-item";
+    item.innerHTML = '<span class="legend-swatch" style="background:' + MODEL_COLORS[mi] + '"></span>' +
+      '<span>' + m.name + '</span>';
+    item.addEventListener("click", function() {
+      visibility[mi] = !visibility[mi];
+      item.classList.toggle("dim", !visibility[mi]);
+      /* toggle SVG elements */
+      var elems = svg.querySelectorAll('[data-model="' + mi + '"]');
+      for (var k = 0; k < elems.length; k++) {
+        elems[k].style.display = visibility[mi] ? "" : "none";
+      }
+    });
+    leg.appendChild(item);
+  });
+})();
+
+/* ── 3. SORTABLE TABLE ────────────────────────────────────────── */
+(function() {
+  var COLS = [
+    { key: "name",    label: "Modelo",    type: "str" },
+    { key: "tier",    label: "Tier",      type: "str" },
+    { key: "score",   label: "Score",     type: "num" },
+    { key: "cost",    label: "Custo (USD)", type: "num" },
+    { key: "time_min",label: "Tempo (min)", type: "num" },
+    { key: "status",  label: "Status",    type: "str" },
+    { key: "files",   label: "Arquivos",  type: "num" },
+    { key: "turns",   label: "Turnos",    type: "num" },
+    { key: "runner",  label: "Runner",    type: "str" },
+    { key: "completeness", label: "Completude", type: "num", sub: "scores" },
+    { key: "api",     label: "API",       type: "num", sub: "scores" },
+    { key: "tests",   label: "Testes",    type: "num", sub: "scores" },
+    { key: "errors",  label: "Erros",     type: "num", sub: "scores" },
+    { key: "persistence", label: "Persistência", type: "num", sub: "scores" },
+    { key: "realtime",label: "Tempo real", type: "num", sub: "scores" },
+    { key: "architecture", label: "Arquitetura", type: "num", sub: "scores" },
+    { key: "production", label: "Produção", type: "num", sub: "scores" }
+  ];
+
+  var thead = document.getElementById("table-head");
+  var tbody = document.getElementById("table-body");
+  var sortCol = 2, sortDir = -1; /* default: score desc */
+
+  function val(m, col) {
+    return col.sub ? m[col.sub][col.key] : m[col.key];
+  }
+
+  function render() {
+    var sorted = MODELS.slice().sort(function(a, b) {
+      var va = val(a, COLS[sortCol]), vb = val(b, COLS[sortCol]);
+      if (COLS[sortCol].type === "num") return (va - vb) * sortDir;
+      return String(va).localeCompare(String(vb)) * sortDir;
+    });
+
+    /* head */
+    thead.innerHTML = "";
+    COLS.forEach(function(col, ci) {
+      var th = document.createElement("th");
+      var cls = "";
+      if (ci === sortCol) cls = sortDir === 1 ? "sorted-asc" : "sorted-desc";
+      th.className = cls;
+      var arrow = ci === sortCol ? (sortDir === 1 ? "&#9650;" : "&#9660;") : "&#9650;";
+      th.innerHTML = col.label + ' <span class="sort-arrow">' + arrow + '</span>';
+      th.addEventListener("click", function() {
+        if (sortCol === ci) sortDir *= -1;
+        else { sortCol = ci; sortDir = col.type === "num" ? -1 : 1; }
+        render();
+      });
+      thead.appendChild(th);
+    });
+
+    /* body */
+    tbody.innerHTML = "";
+    sorted.forEach(function(m) {
+      var tr = document.createElement("tr");
+      COLS.forEach(function(col) {
+        var td = document.createElement("td");
+        var v = val(m, col);
+        if (col.key === "name") {
+          td.innerHTML = '<strong>' + v + '</strong>';
+        } else if (col.key === "tier") {
+          td.innerHTML = '<span class="tier-badge ' + tierClass(v) + '">' + v + '</span>';
+        } else if (col.key === "status") {
+          var sc = v === "completed" ? "status-completed" : "status-timeout";
+          var sl = v === "completed" ? "Concluído" : "Timeout";
+          td.innerHTML = '<span class="status ' + sc + '"><span class="status-dot"></span> ' + sl + '</span>';
+        } else if (col.key === "cost") {
+          td.className = "num";
+          td.textContent = "$" + v.toFixed(2);
+        } else if (col.key === "time_min") {
+          td.className = "num";
+          td.textContent = v.toFixed(1);
+        } else if (col.type === "num") {
+          td.className = "num";
+          td.textContent = v;
+        } else {
+          td.textContent = v;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  render();
+})();
+
+/* ── 4. SCATTER PLOT ──────────────────────────────────────────── */
+(function() {
+  var W = 720, H = 420;
+  var PAD = { top: 30, right: 40, bottom: 50, left: 55 };
+  var pw = W - PAD.left - PAD.right;
+  var ph = H - PAD.top - PAD.bottom;
+  var svgNS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+
+  /* log scale for cost: range [0.05, 20] */
+  var logMin = Math.log10(0.05), logMax = Math.log10(20);
+  function xPos(cost) {
+    var lv = Math.log10(Math.max(cost, 0.05));
+    return PAD.left + pw * (lv - logMin) / (logMax - logMin);
+  }
+  function yPos(score) {
+    return PAD.top + ph * (1 - score / 100);
+  }
+
+  /* grid lines and labels - Y axis */
+  [0, 20, 40, 60, 80, 100].forEach(function(s) {
+    var y = yPos(s);
+    var line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", PAD.left); line.setAttribute("y1", y);
+    line.setAttribute("x2", W - PAD.right); line.setAttribute("y2", y);
+    line.setAttribute("stroke", "#222436"); line.setAttribute("stroke-width", "0.8");
+    svg.appendChild(line);
+    var t = document.createElementNS(svgNS, "text");
+    t.setAttribute("x", PAD.left - 8); t.setAttribute("y", y + 4);
+    t.setAttribute("fill", "#5c6478"); t.setAttribute("font-size", "11");
+    t.setAttribute("text-anchor", "end");
+    t.textContent = s;
+    svg.appendChild(t);
+  });
+
+  /* X axis labels */
+  [0.1, 0.5, 1, 2, 5, 10, 15].forEach(function(c) {
+    var x = xPos(c);
+    if (x < PAD.left || x > W - PAD.right) return;
+    var line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", x); line.setAttribute("y1", PAD.top);
+    line.setAttribute("x2", x); line.setAttribute("y2", H - PAD.bottom);
+    line.setAttribute("stroke", "#222436"); line.setAttribute("stroke-width", "0.8");
+    svg.appendChild(line);
+    var t = document.createElementNS(svgNS, "text");
+    t.setAttribute("x", x); t.setAttribute("y", H - PAD.bottom + 18);
+    t.setAttribute("fill", "#5c6478"); t.setAttribute("font-size", "11");
+    t.setAttribute("text-anchor", "middle");
+    t.textContent = "$" + c;
+    svg.appendChild(t);
+  });
+
+  /* axis titles */
+  var xTitle = document.createElementNS(svgNS, "text");
+  xTitle.setAttribute("x", PAD.left + pw / 2); xTitle.setAttribute("y", H - 5);
+  xTitle.setAttribute("fill", "#8890a4"); xTitle.setAttribute("font-size", "12");
+  xTitle.setAttribute("text-anchor", "middle");
+  xTitle.textContent = "Custo (USD, escala log)";
+  svg.appendChild(xTitle);
+
+  var yTitle = document.createElementNS(svgNS, "text");
+  yTitle.setAttribute("x", 14); yTitle.setAttribute("y", PAD.top + ph / 2);
+  yTitle.setAttribute("fill", "#8890a4"); yTitle.setAttribute("font-size", "12");
+  yTitle.setAttribute("text-anchor", "middle");
+  yTitle.setAttribute("transform", "rotate(-90, 14, " + (PAD.top + ph / 2) + ")");
+  yTitle.textContent = "Score (/100)";
+  svg.appendChild(yTitle);
+
+  /* tier threshold lines */
+  var tiers = [
+    { val: 80, label: "Tier A", color: "var(--tier-a)" },
+    { val: 60, label: "Tier B", color: "var(--tier-b)" },
+    { val: 40, label: "Tier C", color: "var(--tier-c)" }
+  ];
+  tiers.forEach(function(tr) {
+    var y = yPos(tr.val);
+    var line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", PAD.left); line.setAttribute("y1", y);
+    line.setAttribute("x2", W - PAD.right); line.setAttribute("y2", y);
+    line.setAttribute("stroke", tr.color); line.setAttribute("stroke-width", "1");
+    line.setAttribute("stroke-dasharray", "5,4"); line.setAttribute("opacity", "0.35");
+    svg.appendChild(line);
+    var t = document.createElementNS(svgNS, "text");
+    t.setAttribute("x", W - PAD.right + 4); t.setAttribute("y", y + 4);
+    t.setAttribute("fill", tr.color); t.setAttribute("font-size", "9");
+    t.setAttribute("opacity", "0.6");
+    t.textContent = tr.label;
+    svg.appendChild(t);
+  });
+
+  /* value frontier line (connecting Kimi -> DeepSeek -> Sonnet manually) */
+  var frontier = [
+    MODELS.find(function(m) { return m.slug === "kimi_k2_6"; }),
+    MODELS.find(function(m) { return m.slug === "deepseek_v4_flash"; }),
+    MODELS.find(function(m) { return m.slug === "claude_sonnet_4_6"; })
+  ];
+  var fPath = document.createElementNS(svgNS, "path");
+  var fD = "M" + frontier.map(function(m) {
+    return xPos(m.cost).toFixed(1) + "," + yPos(m.score).toFixed(1);
+  }).join(" L");
+  fPath.setAttribute("d", fD);
+  fPath.setAttribute("fill", "none");
+  fPath.setAttribute("stroke", "#6c8cff");
+  fPath.setAttribute("stroke-width", "1.5");
+  fPath.setAttribute("stroke-dasharray", "6,3");
+  fPath.setAttribute("opacity", "0.5");
+  svg.appendChild(fPath);
+
+  /* frontier label */
+  var flabel = document.createElementNS(svgNS, "text");
+  var fMidX = (xPos(frontier[1].cost) + xPos(frontier[2].cost)) / 2;
+  var fMidY = (yPos(frontier[1].score) + yPos(frontier[2].score)) / 2 - 10;
+  flabel.setAttribute("x", fMidX); flabel.setAttribute("y", fMidY);
+  flabel.setAttribute("fill", "#6c8cff"); flabel.setAttribute("font-size", "10");
+  flabel.setAttribute("text-anchor", "middle"); flabel.setAttribute("opacity", "0.7");
+  flabel.textContent = "Fronteira de valor";
+  svg.appendChild(flabel);
+
+  /* dots + labels */
+  MODELS.forEach(function(m, mi) {
+    var x = xPos(m.cost), y = yPos(m.score);
+
+    /* glow */
+    var glow = document.createElementNS(svgNS, "circle");
+    glow.setAttribute("cx", x); glow.setAttribute("cy", y);
+    glow.setAttribute("r", "12");
+    glow.setAttribute("fill", MODEL_COLORS[mi]);
+    glow.setAttribute("opacity", "0.12");
+    svg.appendChild(glow);
+
+    var circ = document.createElementNS(svgNS, "circle");
+    circ.setAttribute("cx", x); circ.setAttribute("cy", y);
+    circ.setAttribute("r", "6");
+    circ.setAttribute("fill", MODEL_COLORS[mi]);
+    circ.setAttribute("stroke", "#0f1117"); circ.setAttribute("stroke-width", "2");
+    svg.appendChild(circ);
+
+    /* label offset to avoid overlap */
+    var offsets = [
+      { dx: 10, dy: -10 },    /* Sonnet */
+      { dx: 10, dy: 8 },      /* Opus */
+      { dx: -80, dy: -12 },   /* GPT */
+      { dx: 10, dy: -10 },    /* Gemini */
+      { dx: -100, dy: 4 },    /* DeepSeek */
+      { dx: 10, dy: 10 }      /* Kimi */
+    ];
+    var off = offsets[mi] || { dx: 10, dy: -8 };
+    var t = document.createElementNS(svgNS, "text");
+    t.setAttribute("x", x + off.dx); t.setAttribute("y", y + off.dy);
+    t.setAttribute("fill", MODEL_COLORS[mi]); t.setAttribute("font-size", "10.5");
+    t.setAttribute("font-weight", "600");
+    t.textContent = m.name;
+    svg.appendChild(t);
+  });
+
+  document.getElementById("scatter-wrap").appendChild(svg);
+})();
+
+/* ── 6. DETAIL PANELS ─────────────────────────────────────────── */
+(function() {
+  var grid = document.getElementById("details-grid");
+
+  function barColor(pct) {
+    if (pct >= 0.8) return "#4caf50";
+    if (pct >= 0.5) return "#ff9800";
+    if (pct >= 0.25) return "#ff6b35";
+    return "#ef5350";
+  }
+
+  MODELS.forEach(function(m, mi) {
+    var panel = document.createElement("div");
+    panel.className = "detail-panel" + (mi < 2 ? " open" : "");
+
+    var statusCls = m.status === "completed" ? "status-completed" : "status-timeout";
+    var statusLabel = m.status === "completed" ? "Concluído" : "Timeout";
+
+    var headerHTML =
+      '<div class="detail-header">' +
+        '<div class="left">' +
+          '<span class="tier-badge ' + tierClass(m.tier) + '">' + m.tier + '</span>' +
+          '<span class="model-label">' + m.name + '</span>' +
+          '<span class="status ' + statusCls + '" style="font-size:0.75rem"><span class="status-dot"></span> ' + statusLabel + '</span>' +
+        '</div>' +
+        '<span class="toggle-icon">&#9660;</span>' +
+      '</div>';
+
+    var barsHTML = '';
+    RUBRIC_DIMS.forEach(function(dim) {
+      var raw = m.scores[dim.key];
+      var pct = raw / dim.max;
+      var w = (pct * 100).toFixed(1);
+      var rawNote = "";
+      if (dim.key === "api" && m.scores.api_raw !== undefined && m.scores.api_raw !== raw) {
+        rawNote = " (cap de " + m.scores.api_raw + ")";
+      }
+      barsHTML +=
+        '<div class="bar-chart-row">' +
+          '<span class="bar-label">' + dim.label + '</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%;background:' + barColor(pct) + '"></div></div>' +
+          '<span class="bar-value">' + raw + '/' + dim.max + rawNote + '</span>' +
+        '</div>';
+    });
+
+    var prosHTML = m.pros.map(function(p) { return '<li>' + p + '</li>'; }).join('');
+    var consHTML = m.cons.map(function(c) { return '<li>' + c + '</li>'; }).join('');
+
+    var bodyHTML =
+      '<div class="detail-body"><div class="detail-content">' +
+        barsHTML +
+        '<div class="pros-cons">' +
+          '<div class="pros"><h4 class="pro-label">Pontos fortes</h4><ul>' + prosHTML + '</ul></div>' +
+          '<div class="cons"><h4 class="con-label">Pontos fracos</h4><ul>' + consHTML + '</ul></div>' +
+        '</div>' +
+        '<div class="key-metrics">' +
+          '<span class="km"><strong>' + m.turns + '</strong> turnos</span>' +
+          '<span class="km"><strong>' + m.files + '</strong> arquivos</span>' +
+          '<span class="km">Runner: <strong>' + m.runner + '</strong></span>' +
+          '<span class="km">Score: <strong>' + m.score + '/100</strong></span>' +
+        '</div>' +
+      '</div></div>';
+
+    panel.innerHTML = headerHTML + bodyHTML;
+
+    panel.querySelector(".detail-header").addEventListener("click", function() {
+      panel.classList.toggle("open");
+    });
+
+    grid.appendChild(panel);
+  });
+})();
+</script>
+</body>
+</html>
