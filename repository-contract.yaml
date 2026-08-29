@@ -1,0 +1,7 @@
+schema_version: repository-contract/v1
+repository_id: 131c959b-6485-4a3c-ab89-3b855b4c0986
+identity:
+  remotes:
+    - github.com/marciohideaki/llm-coding-arena
+capabilities:
+  manifest: null
