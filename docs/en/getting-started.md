@@ -69,8 +69,9 @@ If any of these fail, fix them before proceeding. The harness does not have grac
 git clone https://github.com/marciohideaki/llm-coding-arena.git
 cd llm-coding-arena
 
-# 2. Vendor the LangChain.ex source
-./scripts/fetch_lib_source.sh
+# 2. Vendor the LangChain.ex source (cross-platform)
+python scripts/fetch_lib_source.py
+# or on Unix: ./scripts/fetch_lib_source.sh
 # expected: lib_source/langchain-0.3.3/lib/ populated
 
 # 3. Install the only Python dep (only the auditor uses it)
